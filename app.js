@@ -20,15 +20,22 @@ function applyLang(){
   rs.innerHTML=t.regs.map(r=>`<option value="${r.v}" ${r.h?'hidden':''}>${r.t}</option>`).join('');rs.value=pr;
   const ss=document.getElementById('soilCN'),ps=ss.value||'74';
   ss.innerHTML=t.soils.map(s=>`<option value="${s.v}">${s.t}</option>`).join('');ss.value=ps;
-  if(week.length){renderWeek();calc(false);}else{document.getElementById('riskBanner').innerText=t.pr;}
+  const m=parseFloat(document.getElementById('manualRain').value);
+  if(week.length||!isNaN(m)){if(week.length)renderWeek();calc(!isNaN(m));}
+  else{
+    document.getElementById('rainVal').innerText=`-- ${t.u}`;
+    document.getElementById('runoffVal').innerText=`-- ${t.u}`;
+    document.getElementById('riskBanner').innerText=t.pr;
+  }
 }
 function toggleLang(){lang=lang==='ar'?'en':'ar';applyLang();}
-window.startMap=function(){
+function startMap(){
+  if(map||typeof L==='undefined')return;
   map=L.map('map').setView(L.latLng(27.5,17.5),5);
   L.tileLayer('https://{s}.'+['tile','openstreetmap','org'].join('.')+'/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
   setTimeout(()=>map.invalidateSize(),300);
   map.on('click',e=>{document.getElementById('regionSelect').value='custom';selectPt(e.latlng.lat,e.latlng.lng);});
-};
+}
 function jumpToRegion(){
   const v=document.getElementById('regionSelect').value;if(v==='gps'||v==='custom')return;
   const p=v.split(','),lat=parseFloat(p.at(0)),lon=parseFloat(p.at(1)),z=parseInt(p.at(2));
@@ -95,6 +102,7 @@ function locateUser(){
   },()=>alert((lang==='ar'?T.ar:T.en).gps));
 }
 applyLang();
+const mapTimer=setInterval(()=>{if(typeof L!=='undefined'){startMap();clearInterval(mapTimer);}},150);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 let dp;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;document.getElementById('installBtn').style.display='block';});
 document.getElementById('installBtn').addEventListener('click',async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;document.getElementById('installBtn').style.display='none';}});
