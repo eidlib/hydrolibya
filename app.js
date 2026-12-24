@@ -1,4 +1,4 @@
-let lang='ar',map=null,marker=null,circle=null,basinLayer=null,activeBasin=null,cLat=32.8872,cLon=13.1913,week=[],selDay=0,elev=null,past5=0,lastP=0,lastQ=0,lastQp=0,lastArea=0,lastCap=0,lastTitle='',lastLbl='',dp=null,damPins=[];
+let lang='ar',map=null,marker=null,circle=null,basinLayer=null,activeBasin=null,cLat=32.8872,cLon=13.1913,week=[],selDay=0,elev=null,past5=0,lastP=0,lastQ=0,lastQp=0,lastArea=0,lastDam=null,lastLbl='',dp=null,damPins=[];
 const $=id=>document.getElementById(id);
 function ptInRing(x,y,r){let inside=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const xi=r.at(i).at(0),yi=r.at(i).at(1),xj=r.at(j).at(0),yj=r.at(j).at(1);if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;}return inside;}
 function ptInGeom(lat,lon,g){if(!g)return false;const ps=g.type==='Polygon'?[g.coordinates]:(g.type==='MultiPolygon'?g.coordinates:[]);return ps.some(p=>ptInRing(lon,lat,p.at(0)));}
@@ -22,7 +22,7 @@ function startMap(){
   updateDamLabels();map.on('zoomend',updateDamLabels);map.on('click',e=>{$('regionSelect').value='custom';selectPt(e.latlng.lat,e.latlng.lng);});
 }
 function jumpToRegion(){const v=$('regionSelect').value;if(v==='gps'||v==='custom')return;const p=v.split(','),lat=parseFloat(p.at(0)),lon=parseFloat(p.at(1)),z=parseInt(p.at(2));$('soilCN').value=p.at(3);if(map)map.setView(L.latLng(lat,lon),z);if(z>5)selectPt(lat,lon);}
-function selectPt(lat,lon){cLat=lat;cLon=lon;lastCap=0;lastTitle='';if(window.LIBYA_DAMS){let best=3500,pt=L.latLng(lat,lon);window.LIBYA_DAMS.forEach(d=>{const dist=pt.distanceTo(L.latLng(d.lat,d.lon));if(dist<best){best=dist;lastCap=d.cap||0;lastTitle=lang==='ar'?d.ar:d.en;}});}if(map){if(!marker)marker=L.marker(L.latLng(lat,lon)).addTo(map);else marker.setLatLng(L.latLng(lat,lon));}fetchRain(lat,lon);}
+function selectPt(lat,lon){cLat=lat;cLon=lon;lastDam=null;if(window.LIBYA_DAMS){let best=1000,pt=L.latLng(lat,lon);window.LIBYA_DAMS.forEach(d=>{const dist=pt.distanceTo(L.latLng(d.lat,d.lon));if(dist<best){best=dist;lastDam=d;}});}if(map){if(!marker)marker=L.marker(L.latLng(lat,lon)).addTo(map);else marker.setLatLng(L.latLng(lat,lon));}fetchRain(lat,lon);}
 async function fetchRain(lat,lon){
   const t=lang==='ar'?window.T.ar:window.T.en;$('riskBanner').innerText=`${t.an} (${lat.toFixed(2)}, ${lon.toFixed(2)})...`;
   try{
@@ -42,13 +42,14 @@ function calc(man=false,cch=false){
   $('rainVal').innerText=`${P.toFixed(1)} ${t.u} (${pkHr.toFixed(1)}/h)${isSim?' '+t.sim:(cch?' '+t.cch:'')}`;
   const effCN=effectiveCN(+$('soilCN').value),Q=qVal(P,effCN);lastP=P;lastQ=Q;$('runoffVal').innerText=`${Q.toFixed(1)} ${t.u}`;if(week.length)renderWeek();
   const b=$('riskBanner');let col='#10b981',lbl=t.low;if(Q>=20||pkHr>=25){b.style.background='#7f1d1d';b.style.color='#fca5a5';col='#ef4444';lbl=t.high;}else if(Q>=5||pkHr>=12){b.style.background='#78350f';b.style.color='#fcd34d';col='#f59e0b';lbl=t.med;}else{b.style.background='#064e3b';b.style.color='#34d399';}
-  lastLbl=lbl;b.innerText=lastTitle?`${lastTitle}: ${lbl}`:lbl;
+  const title=lastDam?(lang==='ar'?lastDam.ar:lastDam.en):(activeBasin?(lang==='ar'?'حوض تصريف طبيعي':'Natural Sub-basin'):'');
+  lastLbl=lbl;b.innerText=title?`${title}: ${lbl}`:lbl;
   if(map){
     if(!marker)marker=L.marker(L.latLng(cLat,cLon)).addTo(map);if(activeBasin){basinLayer?.resetStyle(activeBasin);activeBasin=null;}
     if(basinLayer){let near=null,minD=18000,pt=L.latLng(cLat,cLon);basinLayer.eachLayer(l=>{if(ptInGeom(cLat,cLon,l.feature?.geometry))activeBasin=l;else{const d=pt.distanceTo(l.getBounds().getCenter());if(d<minD){minD=d;near=l;}}});if(!activeBasin&&near)activeBasin=near;if(activeBasin)activeBasin.setStyle({color:col,weight:3,fillColor:col,fillOpacity:.38});}
-    lastArea=activeBasin?.feature?.properties?.area_km2||0;const tp=Math.max(1.5,0.6*Math.sqrt(lastArea||100));lastQp=lastArea?(0.208*lastArea*Q)/tp:0;const volM=(lastArea*Q)/1000,pct=lastCap>0?Math.round((volM/lastCap)*100):0;
+    lastArea=activeBasin?.feature?.properties?.area_km2||0;const tp=Math.max(1.5,0.6*Math.sqrt(lastArea||100));lastQp=lastArea?(0.208*lastArea*Q)/tp:0;const cap=lastDam?.cap||0,volM=(lastArea*Q)/1000,pct=cap>0?Math.round((volM/cap)*100):0;
     if(activeBasin){if(circle){map.removeLayer(circle);circle=null;}}else{const r=Math.min(8000,Math.max(800,Q*50));if(!circle)circle=L.circle(L.latLng(cLat,cLon),{color:col,fillColor:col,fillOpacity:.35,radius:r}).addTo(map);else{circle.setLatLng(L.latLng(cLat,cLon));circle.setStyle({color:col,fillColor:col});circle.setRadius(r);}}
-    const fl=lastArea?(lang==='ar'?`<br><b>الحوض:</b> ${Math.round(lastArea)} كم² | <b>الذروة:</b> ${lastQp.toFixed(1)} م³/ث`:`<br><b>Basin:</b> ${Math.round(lastArea)} km² | <b>Peak:</b> ${lastQp.toFixed(1)} m³/s`):'',dl=lastCap>0?(lang==='ar'?`<br><b>سعة السد:</b> ${volM.toFixed(1)} / ${lastCap} مليون م³ (${pct}%)`:`<br><b>Dam Vol:</b> ${volM.toFixed(1)} / ${lastCap} M m³ (${pct}%)`):'';
-    marker.bindPopup(`<div dir="${lang==='ar'?'rtl':'ltr'}" style="text-align:${lang==='ar'?'right':'left'}">${lastTitle?'<b>'+lastTitle+'</b><br>':''}<b>${t.prn}</b> ${P.toFixed(1)} ${t.u} (${pkHr.toFixed(1)}/h)<br><b>${t.pq}</b> ${Q.toFixed(1)} ${t.u} (CN=${effCN})${fl}${dl}<br><b style="color:${col}">${lbl}</b></div>`).openPopup();
+    const hdr=lastDam?(lang==='ar'?lastDam.ar:lastDam.en):(lastArea?(lang==='ar'?'حوض تصريف طبيعي':'Natural Sub-basin'):''),fl=lastArea?(lang==='ar'?`<br><b>الحوض:</b> ${Math.round(lastArea)} كم² | <b>الذروة:</b> ${lastQp.toFixed(1)} م³/ث`:`<br><b>Basin:</b> ${Math.round(lastArea)} km² | <b>Peak:</b> ${lastQp.toFixed(1)} m³/s`):'',dl=cap>0?(lang==='ar'?`<br><b>سعة السد:</b> ${volM.toFixed(1)} / ${cap} مليون م³ (${pct}%)`:`<br><b>Dam Vol:</b> ${volM.toFixed(1)} / ${cap} M m³ (${pct}%)`):'';
+    marker.bindPopup(`<div dir="${lang==='ar'?'rtl':'ltr'}" style="text-align:${lang==='ar'?'right':'left'}">${hdr?'<b>'+hdr+'</b><br>':''}<b>${t.prn}</b> ${P.toFixed(1)} ${t.u} (${pkHr.toFixed(1)}/h)<br><b>${t.pq}</b> ${Q.toFixed(1)} ${t.u} (CN=${effCN})${fl}${dl}<br><b style="color:${col}">${lbl}</b></div>`).openPopup();
   }
 }
