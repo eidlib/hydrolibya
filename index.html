@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>HydroLibya</title>
+<title>هيدروليبيا | HydroLibya</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f172a">
 <script>
@@ -41,14 +41,14 @@ button{width:100%;padding:9px;border:none;border-radius:8px;background:#0284c7;c
 </head>
 <body>
 <header>
-  <div class="brand">HydroLibya <span id="subBrand" style="font-size:.7rem;color:#94a3b8">النسخة الوطنية</span></div>
+  <div class="brand">هيدروليبيا <span id="subBrand" style="font-size:.7rem;color:#94a3b8">HydroLibya</span></div>
   <div class="hdr"><div id="netStatus" class="badge">متصل سحابياً</div><button class="lbtn" id="langBtn" onclick="toggleLang()">EN</button></div>
 </header>
 <div id="map"></div>
 <div class="panel">
-  <button id="installBtn">📲 تثبيت التطبيق (PWA)</button>
+  <button id="installBtn">📲 تثبيت هيدروليبيا</button>
   <div id="riskBanner" class="risk">انقر على أي نقطة أو سد في ليبيا لتحليل مخاطر السيول</div>
-  <label id="lblRegion">انتقال سريع للأقاليم والأحواض الليبية</label>
+  <label id="lblRegion">الأقاليم والأحواض الليبية</label>
   <select id="regionSelect" onchange="jumpToRegion()"></select>
   <div class="grid">
     <div class="box"><div class="lbl" id="lblRain">الأمطار المتوقعة</div><div class="val" id="rainVal">-- ملم</div></div>
@@ -61,12 +61,12 @@ button{width:100%;padding:9px;border:none;border-radius:8px;background:#0284c7;c
   <label id="lblWeek">توقعات 7 أيام (انقر على أي يوم)</label>
   <div class="week" id="weekRow"></div>
   <div class="grid">
-    <div><label id="lblSoil">طبيعة التربة (SCS-CN)</label><select id="soilCN" onchange="calc()"></select></div>
-    <div><label id="lblManual">محاكاة يدوية (ملم)</label><input type="number" id="manualRain" placeholder="أدخل المطر" oninput="calc(true)"></div>
+    <div><label id="lblSoil">التربة (SCS-CN)</label><select id="soilCN" onchange="calc()"></select></div>
+    <div><label id="lblManual">محاكاة (ملم)</label><input type="number" id="manualRain" placeholder="أدخل المطر" oninput="calc(true)"></div>
   </div>
   <div class="grid">
-    <button id="btnLocate" onclick="locateUser()">📍 موقعي الحالي</button>
-    <button id="btnShare" class="btn-share" onclick="shareAlert()">📤 مشاركة تنبيه</button>
+    <button id="btnLocate" onclick="locateUser()">📍 موقعي</button>
+    <button id="btnShare" class="btn-share" onclick="shareAlert()">📤 مشاركة</button>
   </div>
 </div>
 <script src="dams.js"></script>
