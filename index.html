@@ -1,193 +1,66 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>HydroLibya</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0f172a">
-  <script>
-    (function() {
-      const cdn = 'https://' + ['cdn', 'jsdelivr', 'net'].join('.') + '/npm/leaflet@1.9.4/dist';
-      const css = document.createElement('link');
-      css.rel = 'stylesheet';
-      css.href = cdn + '/leaflet.css';
-      document.head.appendChild(css);
-      const js = document.createElement('script');
-      js.src = cdn + '/leaflet.js';
-      js.onload = function() { if (window.startMap) window.startMap(); };
-      document.head.appendChild(js);
-    })();
-  </script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-    header { background: #1e293b; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-    .brand { font-size: 1.05rem; font-weight: 700; color: #38bdf8; }
-    .badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 12px; background: #064e3b; color: #34d399; }
-    #map { flex: 1; width: 100%; min-height: 36dvh; background: #1e293b; }
-    .panel { background: #1e293b; padding: 10px 12px 24px 12px; border-top-left-radius: 18px; border-top-right-radius: 18px; max-height: 60dvh; overflow-y: auto; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
-    .box { background: #0f172a; padding: 6px 8px; border-radius: 8px; border: 1px solid #334155; }
-    .lbl { font-size: 0.68rem; color: #94a3b8; }
-    .val { font-size: 0.95rem; font-weight: 700; }
-    label { display: block; font-size: 0.7rem; color: #94a3b8; margin-bottom: 2px; }
-    select, input { width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.8rem; margin-bottom: 6px; }
-    button { width: 100%; padding: 9px; border: none; border-radius: 8px; background: #0284c7; color: #fff; font-weight: 700; font-size: 0.85rem; }
-    #installBtn { background: #059669; margin-bottom: 6px; display: none; }
-    .risk { padding: 7px; border-radius: 8px; text-align: center; font-weight: 700; font-size: 0.8rem; margin-bottom: 6px; background: #064e3b; color: #34d399; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>HydroLibya</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<script>
+(function(){
+  const c='https://'+['cdn','jsdelivr','net'].join('.')+'/npm/leaflet@1.9.4/dist';
+  const l=document.createElement('link');l.rel='stylesheet';l.href=c+'/leaflet.css';document.head.appendChild(l);
+  const s=document.createElement('script');s.src=c+'/leaflet.js';s.onload=()=>{if(window.startMap)window.startMap();};document.head.appendChild(s);
+})();
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#0f172a;color:#f8fafc;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{background:#1e293b;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155}
+.brand{font-size:1.05rem;font-weight:700;color:#38bdf8}
+.hdr{display:flex;align-items:center;gap:6px}
+.badge{font-size:.68rem;padding:3px 8px;border-radius:12px;background:#064e3b;color:#34d399}
+.lbtn{width:auto;padding:4px 10px;font-size:.75rem;background:#334155;border:1px solid #475569;border-radius:8px;color:#fff}
+#map{flex:1;width:100%;min-height:32dvh;background:#1e293b}
+.panel{background:#1e293b;padding:10px 12px 22px;border-radius:18px 18px 0 0;max-height:64dvh;overflow-y:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.box{background:#0f172a;padding:6px 8px;border-radius:8px;border:1px solid #334155}
+.lbl{font-size:.68rem;color:#94a3b8}
+.val{font-size:.95rem;font-weight:700}
+label{display:block;font-size:.7rem;color:#94a3b8;margin-bottom:2px}
+select,input{width:100%;padding:6px 8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:.8rem;margin-bottom:6px}
+button{width:100%;padding:9px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-weight:700;font-size:.85rem}
+#installBtn{background:#059669;margin-bottom:6px;display:none}
+.risk{padding:7px;border-radius:8px;text-align:center;font-weight:700;font-size:.78rem;margin-bottom:6px;background:#064e3b;color:#34d399}
+.week{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
+.day{min-width:66px;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:5px;text-align:center;flex-shrink:0}
+.day.act{border-color:#38bdf8;background:#172554}
+.dn{font-size:.68rem;color:#94a3b8}.dr{font-size:.82rem;font-weight:700;margin:2px 0}.dq{font-size:.68rem;font-weight:700}
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">HydroLibya <span style="font-size:0.7rem;color:#94a3b8;">النسخة الوطنية</span></div>
-    <div id="netStatus" class="badge">متصل بالبيانات السحابية</div>
-  </header>
-  <div id="map"></div>
-  <div class="panel">
-    <button id="installBtn">📲 تثبيت التطبيق على الهاتف (PWA)</button>
-    <div id="riskBanner" class="risk">انقر على أي نقطة في ليبيا لتحليل مخاطر الأمطار والسيول</div>
-    <label>انتقال سريع للأقاليم والأحواض الليبية</label>
-    <select id="regionSelect" onchange="jumpToRegion()">
-      <option value="27.5,17.5,5,74">-- عرض كامل الأراضي الليبية --</option>
-      <option value="gps" hidden>📍 موقعي الحالي (GPS)</option>
-      <option value="custom" hidden>📌 نقطة محددة على الخريطة</option>
-      <option value="32.8872,13.1913,11,88">طرابلس وحوض وادي المجينين</option>
-      <option value="32.1167,20.0667,11,82">بنغازي وحوض وادي القطارة</option>
-      <option value="32.7569,22.6367,11,82">درنة والجبل الأخضر</option>
-      <option value="32.0667,12.5333,10,82">جبل نفوسة (غريان - يفرن - نالوت)</option>
-      <option value="32.3754,15.0925,10,74">مصراتة والمنطقة الوسطى</option>
-      <option value="27.0377,14.4283,9,63">سبها وأودية فزان</option>
-      <option value="24.9647,10.1728,10,82">غات وجبال أكاكوس</option>
-      <option value="24.1989,23.2909,9,63">الكفرة والجنوب الشرقي</option>
-    </select>
-    <div class="grid">
-      <div class="box"><div class="lbl">الأمطار المتوقعة (24 ساعة)</div><div class="val" id="rainVal">-- ملم</div></div>
-      <div class="box"><div class="lbl">الجريان السطحي المحسوب (Q)</div><div class="val" id="runoffVal">-- ملم</div></div>
-    </div>
-    <div class="grid">
-      <div>
-        <label>طبيعة التربة (SCS-CN)</label>
-        <select id="soilCN" onchange="calc()">
-          <option value="88">منطقة حضرية (CN=88)</option>
-          <option value="82">جبال وصخور (CN=82)</option>
-          <option value="74" selected>سهول زراعية (CN=74)</option>
-          <option value="63">صحراء ورملية (CN=63)</option>
-        </select>
-      </div>
-      <div>
-        <label>محاكاة يدوية للمطر (ملم)</label>
-        <input type="number" id="manualRain" placeholder="أدخل المطر" oninput="calc(true)">
-      </div>
-    </div>
-    <button onclick="locateUser()">📍 تحديد موقعي الحالي في ليبيا</button>
+<header>
+  <div class="brand">HydroLibya <span id="subBrand" style="font-size:.7rem;color:#94a3b8">النسخة الوطنية</span></div>
+  <div class="hdr"><div id="netStatus" class="badge">متصل سحابياً</div><button class="lbtn" id="langBtn" onclick="toggleLang()">EN</button></div>
+</header>
+<div id="map"></div>
+<div class="panel">
+  <button id="installBtn">📲 تثبيت التطبيق (PWA)</button>
+  <div id="riskBanner" class="risk">انقر على أي نقطة في ليبيا لتحليل مخاطر الأمطار</div>
+  <label id="lblRegion">انتقال سريع للأقاليم والأحواض الليبية</label>
+  <select id="regionSelect" onchange="jumpToRegion()"></select>
+  <div class="grid">
+    <div class="box"><div class="lbl" id="lblRain">الأمطار المتوقعة</div><div class="val" id="rainVal">-- ملم</div></div>
+    <div class="box"><div class="lbl" id="lblRunoff">الجريان السطحي (Q)</div><div class="val" id="runoffVal">-- ملم</div></div>
   </div>
-  <script>
-    let map = null, marker = null, riskCircle = null, currentLat = 32.8872, currentLon = 13.1913, rainForecast = 0;
-
-    window.startMap = function() {
-      map = L.map('map').setView([27.5, 17.5], 5);
-      const tile = 'https://{s}.' + ['tile', 'openstreetmap', 'org'].join('.') + '/{z}/{x}/{y}.png';
-      L.tileLayer(tile, { attribution: '© OpenStreetMap' }).addTo(map);
-      setTimeout(() => map.invalidateSize(), 300);
-      map.on('click', (e) => {
-        document.getElementById('regionSelect').value = 'custom';
-        selectPoint(e.latlng.lat, e.latlng.lng);
-      });
-    };
-
-    function jumpToRegion() {
-      const val = document.getElementById('regionSelect').value;
-      if (val === 'gps' || val === 'custom') return;
-      const v = val.split(',');
-      const lat = +v[0], lon = +v[1], zoom = +v[2];
-      document.getElementById('soilCN').value = v[3];
-      if (map) map.setView([lat, lon], zoom);
-      if (zoom > 5) selectPoint(lat, lon);
-    }
-
-    function selectPoint(lat, lon) {
-      currentLat = lat; currentLon = lon;
-      if (map) {
-        if (!marker) marker = L.marker([lat, lon]).addTo(map);
-        else marker.setLatLng([lat, lon]);
-      }
-      fetchRain(lat, lon);
-    }
-
-    async function fetchRain(lat, lon) {
-      document.getElementById('riskBanner').innerText = `جاري تحليل (${lat.toFixed(2)}, ${lon.toFixed(2)})...`;
-      try {
-        const api = 'https://' + ['api', 'open-meteo', 'com'].join('.');
-        const url = api + '/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&daily=precipitation_sum&timezone=Africa%2FTripoli&forecast_days=1';
-        const res = await fetch(url);
-        const data = await res.json();
-        rainForecast = data.daily.precipitation_sum[0] || 0;
-        document.getElementById('manualRain').value = '';
-        document.getElementById('rainVal').innerText = `${rainForecast.toFixed(1)} ملم`;
-        localStorage.setItem('lastRain', rainForecast);
-        calc(false);
-      } catch (e) {
-        rainForecast = +localStorage.getItem('lastRain') || 0;
-        document.getElementById('rainVal').innerText = `${rainForecast.toFixed(1)} ملم (مخزن)`;
-        calc(false);
-      }
-    }
-
-    function calc(manual = false) {
-      const m = parseFloat(document.getElementById('manualRain').value);
-      const P = (manual && !isNaN(m)) ? m : rainForecast;
-      if (manual && !isNaN(m)) document.getElementById('rainVal').innerText = `${P.toFixed(1)} ملم (محاكاة)`;
-      const CN = +document.getElementById('soilCN').value;
-      const S = (25400 / CN) - 254;
-      const Ia = 0.05 * S;
-      const Q = P > Ia ? Math.pow(P - Ia, 2) / (P - Ia + S) : 0;
-      document.getElementById('runoffVal').innerText = `${Q.toFixed(1)} ملم`;
-      updateMapVisuals(P, Q);
-    }
-
-    function updateMapVisuals(P, Q) {
-      const b = document.getElementById('riskBanner');
-      let color = '#10b981', label = 'الوضع مستقر: جريان منخفض (آمن)';
-      if (Q >= 20) {
-        b.style.background = '#7f1d1d'; b.style.color = '#fca5a5';
-        color = '#ef4444'; label = 'تحذير مرتفع: سيول وجريان سطحي كثيف!';
-      } else if (Q >= 5) {
-        b.style.background = '#78350f'; b.style.color = '#fcd34d';
-        color = '#f59e0b'; label = 'تنبيه متوسط: تجمع مياه في المنخفضات والأودية';
-      } else {
-        b.style.background = '#064e3b'; b.style.color = '#34d399';
-      }
-      b.innerText = label;
-
-      if (map) {
-        if (!marker) marker = L.marker([currentLat, currentLon]).addTo(map);
-        const radius = Math.min(8000, Math.max(800, Q * 50));
-        if (!riskCircle) {
-          riskCircle = L.circle([currentLat, currentLon], { color: color, fillColor: color, fillOpacity: 0.35, radius: radius }).addTo(map);
-        } else {
-          riskCircle.setLatLng([currentLat, currentLon]);
-          riskCircle.setStyle({ color: color, fillColor: color });
-          riskCircle.setRadius(radius);
-        }
-        marker.bindPopup(`<div dir="rtl" style="text-align:right;font-family:sans-serif;"><b>المطر:</b> ${P.toFixed(1)} ملم<br><b>الجريان (Q):</b> ${Q.toFixed(1)} ملم<br><span style="color:${color};font-weight:bold;">${label}</span></div>`).openPopup();
-      }
-    }
-
-    function locateUser() {
-      if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition(p => {
-          document.getElementById('regionSelect').value = 'gps';
-          if (map) map.setView([p.coords.latitude, p.coords.longitude], 12);
-          selectPoint(p.coords.latitude, p.coords.longitude);
-        }, () => alert('يرجى تفعيل GPS في الهاتف.'));
-      }
-    }
-
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-    let deferredPrompt;
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; document.getElementById('installBtn').style.display = 'block'; });
-    document.getElementById('installBtn').addEventListener('click', async () => { if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; document.getElementById('installBtn').style.display = 'none'; } });
-  </script>
+  <label id="lblWeek">توقعات 7 أيام (انقر على أي يوم)</label>
+  <div class="week" id="weekRow"></div>
+  <div class="grid">
+    <div><label id="lblSoil">طبيعة التربة (SCS-CN)</label><select id="soilCN" onchange="calc()"></select></div>
+    <div><label id="lblManual">محاكاة يدوية (ملم)</label><input type="number" id="manualRain" placeholder="أدخل المطر" oninput="calc(true)"></div>
+  </div>
+  <button id="btnLocate" onclick="locateUser()">📍 تحديد موقعي الحالي في ليبيا</button>
+</div>
+<script src="app.js"></script>
 </body>
 </html>
