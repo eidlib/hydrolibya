@@ -1,0 +1,18 @@
+{
+  "name": "HydroLibya | نمذجة الأمطار والفيضانات",
+  "short_name": "HydroLibya",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%230284c7'/%3E%3Cpath d='M256 96C256 96 144 232 144 312a112 112 0 0 0 224 0c0-80-112-216-112-216z' fill='%23ffffff'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
