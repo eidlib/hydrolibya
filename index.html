@@ -21,21 +21,22 @@ header{background:#1e293b;padding:8px 12px;display:flex;justify-content:space-be
 .hdr{display:flex;align-items:center;gap:6px}
 .badge{font-size:.68rem;padding:3px 8px;border-radius:12px;background:#064e3b;color:#34d399}
 .lbtn{width:auto;padding:4px 10px;font-size:.75rem;background:#334155;border:1px solid #475569;border-radius:8px;color:#fff}
-#map{flex:1;width:100%;min-height:32dvh;background:#1e293b}
-.panel{background:#1e293b;padding:10px 12px 22px;border-radius:18px 18px 0 0;max-height:64dvh;overflow-y:auto}
+#map{flex:1;width:100%;min-height:30dvh;background:#1e293b}
+.panel{background:#1e293b;padding:10px 12px 22px;border-radius:18px 18px 0 0;max-height:66dvh;overflow-y:auto}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
 .box{background:#0f172a;padding:6px 8px;border-radius:8px;border:1px solid #334155}
-.lbl{font-size:.68rem;color:#94a3b8}
-.val{font-size:.95rem;font-weight:700}
-label{display:block;font-size:.7rem;color:#94a3b8;margin-bottom:2px}
+.lbl{font-size:.66rem;color:#94a3b8}
+.val{font-size:.92rem;font-weight:700}
+label{display:block;font-size:.68rem;color:#94a3b8;margin-bottom:2px}
 select,input{width:100%;padding:6px 8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:.8rem;margin-bottom:6px}
-button{width:100%;padding:9px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-weight:700;font-size:.85rem}
+button{width:100%;padding:9px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-weight:700;font-size:.82rem}
 #installBtn{background:#059669;margin-bottom:6px;display:none}
+.btn-share{background:#15803d}
 .risk{padding:7px;border-radius:8px;text-align:center;font-weight:700;font-size:.78rem;margin-bottom:6px;background:#064e3b;color:#34d399}
 .week{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
 .day{min-width:66px;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:5px;text-align:center;flex-shrink:0}
 .day.act{border-color:#38bdf8;background:#172554}
-.dn{font-size:.68rem;color:#94a3b8}.dr{font-size:.82rem;font-weight:700;margin:2px 0}.dq{font-size:.68rem;font-weight:700}
+.dn{font-size:.66rem;color:#94a3b8}.dr{font-size:.8rem;font-weight:700;margin:2px 0}.dq{font-size:.66rem;font-weight:700}
 </style>
 </head>
 <body>
@@ -46,12 +47,16 @@ button{width:100%;padding:9px;border:none;border-radius:8px;background:#0284c7;c
 <div id="map"></div>
 <div class="panel">
   <button id="installBtn">📲 تثبيت التطبيق (PWA)</button>
-  <div id="riskBanner" class="risk">انقر على أي نقطة في ليبيا لتحليل مخاطر الأمطار</div>
+  <div id="riskBanner" class="risk">انقر على أي نقطة أو سد في ليبيا لتحليل مخاطر السيول</div>
   <label id="lblRegion">انتقال سريع للأقاليم والأحواض الليبية</label>
   <select id="regionSelect" onchange="jumpToRegion()"></select>
   <div class="grid">
     <div class="box"><div class="lbl" id="lblRain">الأمطار المتوقعة</div><div class="val" id="rainVal">-- ملم</div></div>
     <div class="box"><div class="lbl" id="lblRunoff">الجريان السطحي (Q)</div><div class="val" id="runoffVal">-- ملم</div></div>
+  </div>
+  <div class="grid">
+    <div class="box"><div class="lbl" id="lblElev">الارتفاع عن سطح البحر</div><div class="val" id="elevVal">-- م</div></div>
+    <div class="box"><div class="lbl" id="lblAmc">رطوبة التربة (5 أيام)</div><div class="val" id="amcVal">AMC II</div></div>
   </div>
   <label id="lblWeek">توقعات 7 أيام (انقر على أي يوم)</label>
   <div class="week" id="weekRow"></div>
@@ -59,8 +64,12 @@ button{width:100%;padding:9px;border:none;border-radius:8px;background:#0284c7;c
     <div><label id="lblSoil">طبيعة التربة (SCS-CN)</label><select id="soilCN" onchange="calc()"></select></div>
     <div><label id="lblManual">محاكاة يدوية (ملم)</label><input type="number" id="manualRain" placeholder="أدخل المطر" oninput="calc(true)"></div>
   </div>
-  <button id="btnLocate" onclick="locateUser()">📍 تحديد موقعي الحالي في ليبيا</button>
+  <div class="grid">
+    <button id="btnLocate" onclick="locateUser()">📍 موقعي الحالي</button>
+    <button id="btnShare" class="btn-share" onclick="shareAlert()">📤 مشاركة تنبيه</button>
+  </div>
 </div>
+<script src="dams.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
