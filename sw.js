@@ -25,3 +25,5 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(e.request))
   );
 });
+const CACHE_NAME = 'hydrolibya-v8';
+const ASSETS = ['./', './index.html', './lang.js', './dams.js', './app.js', './manifest.json'];
