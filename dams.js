@@ -1,8 +1,18 @@
 window.LIBYA_DAMS = [
-  { ar: 'سد وادي المجينين (طرابلس)', en: 'Wadi Al-Majinin Dam (Tripoli)', lat: 32.6814, lon: 13.1536, cn: 82, cap: '58 مليون م³ / 58M m³', area: '600 km²' },
-  { ar: 'سد وادي القطارة (بنغازي)', en: 'Wadi Al-Qattara Dam (Benghazi)', lat: 32.0289, lon: 20.3125, cn: 82, cap: '135 مليون م³ / 135M m³', area: '1,350 km²' },
-  { ar: 'وادي درنة (الجبل الأخضر)', en: 'Wadi Derna Basin (Al-Jabal Al-Akhdar)', lat: 32.7480, lon: 22.6310, cn: 84, cap: 'حوض جبلي شديد الانحدار', area: '575 km²' },
-  { ar: 'سد وادي غان (غريان)', en: 'Wadi Ghan Dam (Gharyan)', lat: 32.2261, lon: 13.1097, cn: 82, cap: '30 مليون م³ / 30M m³', area: '420 km²' },
-  { ar: 'سد وادي كعام (الخمس - زليتن)', en: 'Wadi Kaam Dam (Khoms - Zliten)', lat: 32.4590, lon: 14.3720, cn: 78, cap: '111 مليون م³ / 111M m³', area: '1,800 km²' },
-  { ar: 'سد وادي زارت (كيكلة)', en: 'Wadi Zaret Dam (Kikla)', lat: 32.1180, lon: 12.7150, cn: 80, cap: '8.6 مليون م³ / 8.6M m³', area: '260 km²' }
+  { ar: 'سد وادي المجينين', en: 'Wadi Al-Majinin Dam', lat: 32.6517, lon: 13.1561, cn: 82 },
+  { ar: 'سد وادي الهيرة', en: 'Wadi Al-Hira Dam', lat: 32.2850, lon: 13.0650, cn: 82 },
+  { ar: 'سد وادي غان', en: 'Wadi Ghan Dam', lat: 32.2286, lon: 13.1128, cn: 82 },
+  { ar: 'سد وادي زارت', en: 'Wadi Zaret Dam', lat: 32.1186, lon: 12.7158, cn: 80 },
+  { ar: 'سد وادي تبريت', en: 'Wadi Tabrit Dam', lat: 32.0450, lon: 12.4850, cn: 82 },
+  { ar: 'سد وادي لبدة', en: 'Wadi Lebda Dam', lat: 32.6253, lon: 14.2481, cn: 80 },
+  { ar: 'سد وادي كعام', en: 'Wadi Kaam Dam', lat: 32.4586, lon: 14.3719, cn: 78 },
+  { ar: 'سد وادي جارف', en: 'Wadi Jarif Dam', lat: 31.0150, lon: 16.3450, cn: 76 },
+  { ar: 'سد وادي تلال', en: 'Wadi Tilal Dam', lat: 31.0860, lon: 16.5350, cn: 76 },
+  { ar: 'سد وادي القطارة الرئيسي', en: 'Wadi Al-Qattara Main Dam', lat: 32.0286, lon: 20.3136, cn: 82 },
+  { ar: 'سد القطارة الثانوي', en: 'Qattara Secondary Dam', lat: 32.0631, lon: 20.2314, cn: 82 },
+  { ar: 'سد وادي الخروبة', en: 'Wadi Al-Kharouba Dam', lat: 32.3950, lon: 20.9250, cn: 80 },
+  { ar: 'سد وادي مرقص', en: 'Wadi Marqas Dam', lat: 32.8689, lon: 22.1556, cn: 82 },
+  { ar: 'سد وادي درنة (البلاد)', en: 'Wadi Derna (Al-Bilad) Site', lat: 32.7478, lon: 22.6311, cn: 84 },
+  { ar: 'سد وادي أبو منصور', en: 'Wadi Abu Mansour Site', lat: 32.6850, lon: 22.6150, cn: 84 },
+  { ar: 'سد وادي جازة', en: 'Wadi Jaza Dam', lat: 32.4820, lon: 23.0950, cn: 80 }
 ];
