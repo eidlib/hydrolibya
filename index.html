@@ -41,7 +41,7 @@ button{width:100%;padding:9px;border:none;border-radius:8px;background:#0284c7;c
 <body>
 <header>
   <div class="brand">هيدروليبيا <span id="subBrand" style="font-size:.7rem;color:#94a3b8">HydroLibya</span></div>
-  <div class="hdr"><div id="netStatus" class="badge">متصل سحابياً</div><button class="lbtn" id="langBtn" onclick="toggleLang()">EN</button></div>
+  <div class="hdr"><div id="netStatus" class="badge">متصل سحابياً</div><button class="lbtn" onclick="toggleHelp()">ℹ️</button><button class="lbtn" id="langBtn" onclick="toggleLang()">EN</button></div>
 </header>
 <div id="map"></div>
 <div class="panel">
@@ -66,6 +66,15 @@ button{width:100%;padding:9px;border:none;border-radius:8px;background:#0284c7;c
   <div class="grid">
     <button id="btnLocate" onclick="locateUser()">📍 موقعي</button>
     <button id="btnShare" class="btn-share" onclick="shareAlert()">📤 مشاركة</button>
+  </div>
+</div>
+<div id="helpModal" onclick="toggleHelp()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.88);z-index:9999;padding:18px;overflow-y:auto">
+  <div onclick="event.stopPropagation()" style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;max-width:440px;margin:20px auto;line-height:1.6;font-size:.84rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <b id="hTitle" style="color:#38bdf8;font-size:1rem">دليل استخدام هيدروليبيا</b>
+      <button onclick="toggleHelp()" style="width:auto;padding:3px 10px;background:#334155">✕</button>
+    </div>
+    <div id="hBody"></div>
   </div>
 </div>
 <script src="lang.js"></script>
