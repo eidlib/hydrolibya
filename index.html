@@ -50,6 +50,8 @@
     <label>انتقال سريع للأقاليم والأحواض الليبية</label>
     <select id="regionSelect" onchange="jumpToRegion()">
       <option value="27.5,17.5,5,74">-- عرض كامل الأراضي الليبية --</option>
+      <option value="gps" hidden>📍 موقعي الحالي (GPS)</option>
+      <option value="custom" hidden>📌 نقطة محددة على الخريطة</option>
       <option value="32.8872,13.1913,11,88">طرابلس وحوض وادي المجينين</option>
       <option value="32.1167,20.0667,11,82">بنغازي وحوض وادي القطارة</option>
       <option value="32.7569,22.6367,11,82">درنة والجبل الأخضر</option>
@@ -88,11 +90,16 @@
       const tile = 'https://{s}.' + ['tile', 'openstreetmap', 'org'].join('.') + '/{z}/{x}/{y}.png';
       L.tileLayer(tile, { attribution: '© OpenStreetMap' }).addTo(map);
       setTimeout(() => map.invalidateSize(), 300);
-      map.on('click', (e) => selectPoint(e.latlng.lat, e.latlng.lng));
+      map.on('click', (e) => {
+        document.getElementById('regionSelect').value = 'custom';
+        selectPoint(e.latlng.lat, e.latlng.lng);
+      });
     };
 
     function jumpToRegion() {
-      const v = document.getElementById('regionSelect').value.split(',');
+      const val = document.getElementById('regionSelect').value;
+      if (val === 'gps' || val === 'custom') return;
+      const v = val.split(',');
       const lat = +v[0], lon = +v[1], zoom = +v[2];
       document.getElementById('soilCN').value = v[3];
       if (map) map.setView([lat, lon], zoom);
@@ -170,6 +177,7 @@
     function locateUser() {
       if ('geolocation' in navigator) {
         navigator.geolocation.getCurrentPosition(p => {
+          document.getElementById('regionSelect').value = 'gps';
           if (map) map.setView([p.coords.latitude, p.coords.longitude], 12);
           selectPoint(p.coords.latitude, p.coords.longitude);
         }, () => alert('يرجى تفعيل GPS في الهاتف.'));
