@@ -21,33 +21,33 @@
   </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-    header { background: #1e293b; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-    .brand { font-size: 1.15rem; font-weight: 700; color: #38bdf8; }
-    .badge { font-size: 0.75rem; padding: 4px 8px; border-radius: 12px; background: #064e3b; color: #34d399; }
-    #map { flex: 1; width: 100%; background: #1e293b; }
-    .panel { background: #1e293b; padding: 12px 14px; border-top-left-radius: 20px; border-top-right-radius: 20px; max-height: 54vh; overflow-y: auto; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .box { background: #0f172a; padding: 8px 10px; border-radius: 10px; border: 1px solid #334155; }
-    .lbl { font-size: 0.72rem; color: #94a3b8; margin-bottom: 2px; }
-    .val { font-size: 1.05rem; font-weight: 700; }
-    label { display: block; font-size: 0.75rem; color: #94a3b8; margin-bottom: 3px; }
-    select, input { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.85rem; margin-bottom: 8px; }
-    button { width: 100%; padding: 10px; border: none; border-radius: 10px; background: #0284c7; color: #fff; font-weight: 700; font-size: 0.9rem; }
-    #installBtn { background: #059669; margin-bottom: 8px; display: none; }
-    .risk { padding: 9px; border-radius: 8px; text-align: center; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; background: #064e3b; color: #34d399; }
+    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+    header { background: #1e293b; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+    .brand { font-size: 1.05rem; font-weight: 700; color: #38bdf8; }
+    .badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 12px; background: #064e3b; color: #34d399; }
+    #map { flex: 1; width: 100%; min-height: 36dvh; background: #1e293b; }
+    .panel { background: #1e293b; padding: 10px 12px 24px 12px; border-top-left-radius: 18px; border-top-right-radius: 18px; max-height: 60dvh; overflow-y: auto; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+    .box { background: #0f172a; padding: 6px 8px; border-radius: 8px; border: 1px solid #334155; }
+    .lbl { font-size: 0.68rem; color: #94a3b8; }
+    .val { font-size: 0.95rem; font-weight: 700; }
+    label { display: block; font-size: 0.7rem; color: #94a3b8; margin-bottom: 2px; }
+    select, input { width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.8rem; margin-bottom: 6px; }
+    button { width: 100%; padding: 9px; border: none; border-radius: 8px; background: #0284c7; color: #fff; font-weight: 700; font-size: 0.85rem; }
+    #installBtn { background: #059669; margin-bottom: 6px; display: none; }
+    .risk { padding: 7px; border-radius: 8px; text-align: center; font-weight: 700; font-size: 0.8rem; margin-bottom: 6px; background: #064e3b; color: #34d399; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">HydroLibya <span style="font-size:0.75rem;color:#94a3b8;">النسخة الوطنية</span></div>
+    <div class="brand">HydroLibya <span style="font-size:0.7rem;color:#94a3b8;">النسخة الوطنية</span></div>
     <div id="netStatus" class="badge">متصل بالبيانات السحابية</div>
   </header>
   <div id="map"></div>
   <div class="panel">
     <button id="installBtn">📲 تثبيت التطبيق على الهاتف (PWA)</button>
     <div id="riskBanner" class="risk">انقر على أي نقطة في ليبيا لتحليل مخاطر الأمطار والسيول</div>
-    <label>انتقال سريع لأبرز الأقاليم والأحواض الليبية</label>
+    <label>انتقال سريع للأقاليم والأحواض الليبية</label>
     <select id="regionSelect" onchange="jumpToRegion()">
       <option value="27.5,17.5,5,74">-- عرض كامل الأراضي الليبية --</option>
       <option value="32.8872,13.1913,11,88">طرابلس وحوض وادي المجينين</option>
