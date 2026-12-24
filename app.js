@@ -1,4 +1,4 @@
-let lang='ar',map=null,marker=null,circle=null,basinLayer=null,activeBasin=null,cLat=32.8872,cLon=13.1913,week=[],selDay=0,elev=null,past5=0,lastP=0,lastQ=0,lastLbl='',dp=null,damPins=[];
+let lang='ar',map=null,marker=null,circle=null,basinLayer=null,activeBasin=null,cLat=32.8872,cLon=13.1913,week=[],selDay=0,elev=null,past5=0,lastP=0,lastQ=0,lastQp=0,lastArea=0,lastLbl='',dp=null,damPins=[];
 const $=id=>document.getElementById(id);
 function ptInRing(x,y,ring){let inside=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const xi=ring.at(i).at(0),yi=ring.at(i).at(1),xj=ring.at(j).at(0),yj=ring.at(j).at(1);if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;}return inside;}
 function ptInGeom(lat,lon,g){if(!g)return false;const polys=g.type==='Polygon'?[g.coordinates]:(g.type==='MultiPolygon'?g.coordinates:[]);return polys.some(p=>ptInRing(lon,lat,p.at(0)));}
@@ -17,7 +17,7 @@ function startMap(){
   if(map||typeof L==='undefined')return;map=L.map('map').setView(L.latLng(27.5,17.5),5);
   L.tileLayer('https://{s}.'+['tile','openstreetmap','org'].join('.')+'/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
   setTimeout(()=>map.invalidateSize(),300);
-  fetch('basins.geojson').then(r=>r.ok?r.json():null).then(gj=>{if(gj){basinLayer=L.geoJSON(gj,{style:{color:'#0284c7',weight:1,fillColor:'#0284c7',fillOpacity:.04}}).addTo(map);basinLayer.on('click',e=>{L.DomEvent.stopPropagation(e);$('regionSelect').value='custom';selectPt(e.latlng.lat,e.latlng.lng);});if(week.length)calc(!isNaN(parseFloat($('manualRain').value)));}}).catch(()=>{});
+  fetch('basins.geojson').then(r=>r.ok?r.json():null).then(gj=>{if(gj){basinLayer=L.geoJSON(gj,{style:{color:'#0284c7',weight:1.2,fillColor:'#0284c7',fillOpacity:.06}}).addTo(map);basinLayer.on('click',e=>{L.DomEvent.stopPropagation(e);$('regionSelect').value='custom';selectPt(e.latlng.lat,e.latlng.lng);});if(week.length)calc(!isNaN(parseFloat($('manualRain').value)));}}).catch(()=>{});
   if(window.LIBYA_DAMS)window.LIBYA_DAMS.forEach(d=>{const m=L.circleMarker(L.latLng(d.lat,d.lon),{radius:7,color:'#38bdf8',fillColor:'#0284c7',fillOpacity:.9,weight:2}).addTo(map);m.bindTooltip(lang==='ar'?d.ar:d.en,{permanent:true,direction:'top',offset:L.point(0,-6),className:'dam-lbl'});m.on('click',()=>{$('regionSelect').value='custom';$('soilCN').value=String(d.cn);map.setView(L.latLng(d.lat,d.lon),11);selectPt(d.lat,d.lon,lang==='ar'?d.ar:d.en);});damPins.push({m,d});});
   updateDamLabels();map.on('zoomend',updateDamLabels);map.on('click',e=>{$('regionSelect').value='custom';selectPt(e.latlng.lat,e.latlng.lng);});
 }
@@ -45,14 +45,21 @@ function calc(man=false,cch=false,title=''){
   if(map){
     if(!marker)marker=L.marker(L.latLng(cLat,cLon)).addTo(map);
     if(activeBasin){basinLayer?.resetStyle(activeBasin);activeBasin=null;}
-    if(basinLayer)basinLayer.eachLayer(l=>{if(ptInGeom(cLat,cLon,l.feature?.geometry)){activeBasin=l;l.setStyle({color:col,weight:2.5,fillColor:col,fillOpacity:.35});}});
+    if(basinLayer){
+      let near=null,minD=18000,pt=L.latLng(cLat,cLon);
+      basinLayer.eachLayer(l=>{if(ptInGeom(cLat,cLon,l.feature?.geometry))activeBasin=l;else{const d=pt.distanceTo(l.getBounds().getCenter());if(d<minD){minD=d;near=l;}}});
+      if(!activeBasin&&near)activeBasin=near;
+      if(activeBasin)activeBasin.setStyle({color:col,weight:3,fillColor:col,fillOpacity:.38});
+    }
+    lastArea=activeBasin?.feature?.properties?.area_km2||0;
+    const tp=Math.max(1.5,0.6*Math.sqrt(lastArea||100));lastQp=lastArea?(0.208*lastArea*Q)/tp:0;
     if(activeBasin){if(circle){map.removeLayer(circle);circle=null;}}else{const r=Math.min(8000,Math.max(800,Q*50));if(!circle)circle=L.circle(L.latLng(cLat,cLon),{color:col,fillColor:col,fillOpacity:.35,radius:r}).addTo(map);else{circle.setLatLng(L.latLng(cLat,cLon));circle.setStyle({color:col,fillColor:col});circle.setRadius(r);}}
-    marker.bindPopup(`<div dir="${lang==='ar'?'rtl':'ltr'}" style="text-align:${lang==='ar'?'right':'left'}">${title?'<b>'+title+'</b><br>':''}<b>${t.prn}</b> ${P.toFixed(1)} ${t.u}<br><b>${t.pq}</b> ${Q.toFixed(1)} ${t.u} (CN=${effCN})<br><b style="color:${col}">${lbl}</b></div>`).openPopup();
+    const flowLine=lastArea?(lang==='ar'?`<br><b>الحوض:</b> ${Math.round(lastArea)} كم² | <b>الذروة:</b> ${lastQp.toFixed(1)} م³/ث`:`<br><b>Basin:</b> ${Math.round(lastArea)} km² | <b>Peak:</b> ${lastQp.toFixed(1)} m³/s`):'';
+    marker.bindPopup(`<div dir="${lang==='ar'?'rtl':'ltr'}" style="text-align:${lang==='ar'?'right':'left'}">${title?'<b>'+title+'</b><br>':''}<b>${t.prn}</b> ${P.toFixed(1)} ${t.u}<br><b>${t.pq}</b> ${Q.toFixed(1)} ${t.u} (CN=${effCN})${flowLine}<br><b style="color:${col}">${lbl}</b></div>`).openPopup();
   }
 }
-function shareAlert(){const msg=lang==='ar'?`⚠️ تنبيه هيدرولوجي - هيدروليبيا (HydroLibya)\n📍 ${cLat.toFixed(4)}, ${cLon.toFixed(4)}\n🌧️ المطر: ${lastP.toFixed(1)} ملم\n🌊 الجريان: ${lastQ.toFixed(1)} ملم\n📊 ${lastLbl}`:`⚠️ HydroLibya Alert\n📍 ${cLat.toFixed(4)}, ${cLon.toFixed(4)}\n🌧️ Rain: ${lastP.toFixed(1)} mm\n🌊 Runoff: ${lastQ.toFixed(1)} mm\n📊 ${lastLbl}`;if(navigator.share)navigator.share({title:'هيدروليبيا | HydroLibya',text:msg}).catch(()=>{});else{navigator.clipboard?.writeText(msg);alert(msg);}}
+function shareAlert(){const qpTxt=lastArea?(lang==='ar'?`\n🏞️ مساحة الحوض: ${Math.round(lastArea)} كم² (الذروة: ${lastQp.toFixed(1)} م³/ث)`:`\n🏞️ Basin: ${Math.round(lastArea)} km² (Peak: ${lastQp.toFixed(1)} m³/s)`):'';const msg=lang==='ar'?`⚠️ تنبيه هيدرولوجي - هيدروليبيا (HydroLibya)\n📍 ${cLat.toFixed(4)}, ${cLon.toFixed(4)}\n🌧️ المطر: ${lastP.toFixed(1)} ملم\n🌊 الجريان: ${lastQ.toFixed(1)} ملم${qpTxt}\n📊 ${lastLbl}`:`⚠️ HydroLibya Alert\n📍 ${cLat.toFixed(4)}, ${cLon.toFixed(4)}\n🌧️ Rain: ${lastP.toFixed(1)} mm\n🌊 Runoff: ${lastQ.toFixed(1)} mm${qpTxt}\n📊 ${lastLbl}`;if(navigator.share)navigator.share({title:'هيدروليبيا | HydroLibya',text:msg}).catch(()=>{});else{navigator.clipboard?.writeText(msg);alert(msg);}}
 function locateUser(){if('geolocation' in navigator)navigator.geolocation.getCurrentPosition(p=>{$('regionSelect').value='gps';if(map)map.setView(L.latLng(p.coords.latitude,p.coords.longitude),12);selectPt(p.coords.latitude,p.coords.longitude);},()=>alert((lang==='ar'?window.T.ar:window.T.en).gps));}
 applyLang();const mapTimer=setInterval(()=>{if(typeof L!=='undefined'){startMap();clearInterval(mapTimer);}},150);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('installBtn').style.display='block';});
-$('installBtn').addEventListener('click',async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;$('installBtn').style.display='none';}});
