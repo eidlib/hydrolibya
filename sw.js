@@ -1,5 +1,5 @@
-const CACHE_NAME = 'hydrolibya-v6';
-const ASSETS = ['./', './index.html', './dams.js', './app.js', './manifest.json'];
+const CACHE_NAME = 'hydrolibya-v9';
+const ASSETS = ['./', './index.html', './lang.js', './dams.js', './app.js', './basins.geojson', './manifest.json'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -25,5 +25,3 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(e.request))
   );
 });
-const CACHE_NAME = 'hydrolibya-v8';
-const ASSETS = ['./', './index.html', './lang.js', './dams.js', './app.js', './manifest.json'];
