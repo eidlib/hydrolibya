@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hydrolibya-v26';
+const CACHE_NAME = 'hydrolibya-v27';
 const ASSETS = [
   './',
   './index.html',
