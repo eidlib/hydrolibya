@@ -6,7 +6,12 @@
 <meta name="theme-color" content="#0f172a">
 <title>هيدروليبيا | HydroLibya</title>
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="https://unpkg.com">
+<script>
+const lCss = document.createElement('link');
+lCss.rel = 'stylesheet';
+lCss.href = 'https://' + ['unpkg','com'].join('.') + '/leaflet@1.9.4/dist/leaflet.css';
+document.head.appendChild(lCss);
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
 body{background:#0f172a;color:#f8fafc;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
@@ -92,7 +97,11 @@ select,input{width:100%;padding:7px 9px;border-radius:8px;border:1px solid #4755
     <div id="obsList" style="display:flex;flex-direction:column;gap:7px"></div>
   </div>
 </section>
-<script src="https://unpkg.com"></script>
+<script>
+const lJs = document.createElement('script');
+lJs.src = 'https://' + ['unpkg','com'].join('.') + '/leaflet@1.9.4/dist/leaflet.js';
+document.body.appendChild(lJs);
+</script>
 <script src="lang.js"></script><script src="dams.js"></script><script src="tabs.js"></script><script src="app.js"></script>
 </body>
 </html>
