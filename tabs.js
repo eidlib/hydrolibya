@@ -16,19 +16,25 @@ function renderDams() {
   const box = $('damsList');
   if (!box || !window.LIBYA_DAMS) return;
   const isAr = lang === 'ar';
-  box.innerHTML = window.LIBYA_DAMS.map((d, idx) => `
+  const dc = JSON.parse(localStorage.getItem('damVolCache') || '{}');
+  box.innerHTML = window.LIBYA_DAMS.map((d, idx) => {
+    const c = dc[d.en];
+    const inf = c
+      ? `<div style="font-size:.7rem;color:#34d399;margin-top:2px">${isAr ? 'الوارد (يوم/7أيام):' : 'Inflow (1d/7d):'} <b>${c.v1} / ${c.v7}</b> ${isAr ? 'مليون م³' : 'M m³'} (${c.p7}%)</div>`
+      : '';
+    return `
     <div class="card">
       <div>
         <div style="font-weight:700;color:#f8fafc;font-size:.85rem">${isAr ? d.ar : d.en}</div>
         <div style="font-size:.72rem;color:#94a3b8;margin-top:2px">
           ${isAr ? 'السعة:' : 'Cap:'} <b style="color:#38bdf8">${d.cap || '--'}</b> ${isAr ? 'مليون م³' : 'M m³'} | CN: ${d.cn}
-        </div>
+        </div>${inf}
       </div>
-      <button class="btn" style="background:#0284c7;border-color:#38bdf8;white-space:nowrap" onclick="jumpToDam(${idx})">
+      <button class="btn" onclick="jumpToDam(${idx})">
         ${isAr ? '📍 عرض' : '📍 Map'}
       </button>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 
 function jumpToDam(idx) {
@@ -83,7 +89,7 @@ function renderLogs() {
     <div class="card" style="align-items:flex-start">
       <div style="font-size:.75rem;line-height:1.4">
         <div style="font-weight:700;color:#38bdf8">${o.place} <span style="color:#94a3b8;font-weight:400">(${o.time})</span></div>
-        <div>${isAr ? 'الحالة:' : 'Status:'} <b>${o.status}</b> | ${isAr ? 'العمق:' : 'Depth:'} <b>${o.depth} م</b></div>
+        <div>${isAr ? 'الحالة:' : 'Status:'} <b>${o.status}</b> | ${isAr ? 'العمق:' : 'Depth:'} <b>${o.depth} ${isAr ? 'م' : 'm'}</b></div>
         <div style="color:#94a3b8;font-size:.68rem">📍 ${o.lat}, ${o.lon}${o.note ? ' — ' + o.note : ''}</div>
       </div>
       <button class="btn" style="background:#7f1d1d;border-color:#ef4444;padding:3px 7px" onclick="delObs(${i})">✕</button>
