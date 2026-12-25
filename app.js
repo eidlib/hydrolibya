@@ -10,7 +10,7 @@ function applyLang(){
   $('tMap').innerText = t.tMap; $('tDams').innerText = t.tDams; $('tLog').innerText = t.tLog;
   $('lblObsLoc').innerText = t.lOl; $('obsPlace').placeholder = t.pOl;
   $('lblObsLvl').innerText = t.lOd; $('lblObsSt').innerText = t.lOs;
-  $('lblObsNote').innerText = t.lOn; $('obsNote').placeholder = t.pOn; $('btnSaveLog').innerText = t.bSv;
+  $('lblObsNote').innerText = t.lOn; $('obsNote').placeholder = t.pOn; $('btnSaveLog').innerText = t.bSv;$('btnExportCsv').innerText = t.bEx;
   const st = $('obsStatus'), pst = st.value || 'Dry';
   st.innerHTML = t.sts.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('');
   st.value = pst;
