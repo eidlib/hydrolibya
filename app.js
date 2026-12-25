@@ -80,21 +80,31 @@ function calc(man=false,cch=false){
   }
 }
 function shareAlert() {
-  const c = lastDam?.cap || 0;
-  const effCN = effectiveCN(+$('soilCN').value);
+  const isAr = lang === 'ar', t = isAr ? window.T.ar : window.T.en;
+  let loc = lastDam ? (isAr ? lastDam.ar : lastDam.en) : '';
+  if (!loc && t.regs) {
+    let best = 1e9;
+    t.regs.forEach(r => {
+      if (!r[2]) {
+        const p = r[0].split(','), d = Math.hypot(cLat - +p[0], cLon - +p[1]);
+        if (d < best) { best = d; loc = r[1]; }
+      }
+    });
+  }
+  const c = lastDam?.cap || 0, effCN = effectiveCN(+$('soilCN').value);
   const sum7Q = week.reduce((s, d) => s + qVal(d.rain, effCN), 0);
-  const v1 = (lastArea * lastQ) / 1000;
-  const v7 = (lastArea * sum7Q) / 1000;
+  const v1 = (lastArea * lastQ) / 1000, v7 = (lastArea * sum7Q) / 1000;
   const p7 = c > 0 ? Math.round((v7 / c) * 100) : 0;
-  const dt = c > 0 ? (lang === 'ar'
+  const dt = c > 0 ? (isAr
     ? `\n🏗️ الوارد (يوم / 7 أيام): ${v1.toFixed(1)} / ${v7.toFixed(1)} من ${c} مليون م³ (${p7}%)`
     : `\n🏗️ Inflow (1d / 7d): ${v1.toFixed(1)} / ${v7.toFixed(1)} of ${c} M m³ (${p7}%)`) : '';
-  const qt = lastArea ? (lang === 'ar'
+  const qt = lastArea ? (isAr
     ? `\n🏞️ الحوض: ${Math.round(lastArea)} كم² (${lastQp.toFixed(1)} م³/ث)`
     : `\n🏞️ Basin: ${Math.round(lastArea)} km² (${lastQp.toFixed(1)} m³/s)`) : '';
-  const msg = lang === 'ar'
-    ? `⚠️ تنبيه هيدروليبيا\n📍 ${cLat.toFixed(4)}, ${cLon.toFixed(4)}\n🌧️ المطر: ${lastP.toFixed(1)} ملم\n🌊 الجريان: ${lastQ.toFixed(1)} ملم${qt}${dt}\n📊 ${lastLbl}`
-    : `⚠️ HydroLibya Alert\n📍 ${cLat.toFixed(4)}, ${cLon.toFixed(4)}\n🌧️ Rain: ${lastP.toFixed(1)} mm\n🌊 Runoff: ${lastQ.toFixed(1)} mm${qt}${dt}\n📊 ${lastLbl}`;
+  const mapUrl = `https://${['maps','google','com'].join('.')}/?q=${cLat.toFixed(5)},${cLon.toFixed(5)}`;
+  const msg = isAr
+    ? `⚠️ تنبيه هيدروليبيا${loc ? ' — ' + loc : ''}\n📍 ${cLat.toFixed(4)}, ${cLon.toFixed(4)}\n🗺️ ${mapUrl}\n🌧️ المطر: ${lastP.toFixed(1)} ملم\n🌊 الجريان: ${lastQ.toFixed(1)} ملم${qt}${dt}\n📊 ${lastLbl}`
+    : `⚠️ HydroLibya Alert${loc ? ' — ' + loc : ''}\n📍 ${cLat.toFixed(4)}, ${cLon.toFixed(4)}\n🗺️ ${mapUrl}\n🌧️ Rain: ${lastP.toFixed(1)} mm\n🌊 Runoff: ${lastQ.toFixed(1)} mm${qt}${dt}\n📊 ${lastLbl}`;
   if (navigator.share) navigator.share({ title: 'هيدروليبيا', text: msg }).catch(() => {});
   else { navigator.clipboard?.writeText(msg); alert(msg); }
 }
