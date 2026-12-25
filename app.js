@@ -79,7 +79,25 @@ function calc(man=false,cch=false){
     marker.bindPopup(`<div dir="${lang==='ar'?'rtl':'ltr'}" style="text-align:${lang==='ar'?'right':'left'}">${hdr?'<b>'+hdr+'</b><br>':''}<b>${t.prn}</b> ${P.toFixed(1)} ${t.u} (${pkHr.toFixed(1)}/h)<br><b>${t.pq}</b> ${Q.toFixed(1)} ${t.u} (CN=${effCN})${fl}${dl}<br><b style="color:${col}">${lbl}</b></div>`).openPopup();
   }
 }
-function shareAlert(){const c=lastDam?.cap||0,v=(lastArea*lastQ)/1000,dt=c>0?(lang==='ar'?`\n🏗️ السد: ${v.toFixed(1)} / ${c} مليون م³`:`\n🏗️ Dam: ${v.toFixed(1)} / ${c} M m³`):'',qt=lastArea?(lang==='ar'?`\n🏞️ الحوض: ${Math.round(lastArea)} كم² (${lastQp.toFixed(1)} م³/ث)`:`\n🏞️ Basin: ${Math.round(lastArea)} km² (${lastQp.toFixed(1)} m³/s)`):'';const msg=lang==='ar'?`⚠️ تنبيه هيدروليبيا\n📍 ${cLat.toFixed(4)}, ${cLon.toFixed(4)}\n🌧️ المطر: ${lastP.toFixed(1)} ملم\n🌊 الجريان: ${lastQ.toFixed(1)} ملم${qt}${dt}\n📊 ${lastLbl}`:`⚠️ HydroLibya Alert\n📍 ${cLat.toFixed(4)}, ${cLon.toFixed(4)}\n🌧️ Rain: ${lastP.toFixed(1)} mm\n🌊 Runoff: ${lastQ.toFixed(1)} mm${qt}${dt}\n📊 ${lastLbl}`;if(navigator.share)navigator.share({title:'هيدروليبيا',text:msg}).catch(()=>{});else{navigator.clipboard?.writeText(msg);alert(msg);}}
+function shareAlert() {
+  const c = lastDam?.cap || 0;
+  const effCN = effectiveCN(+$('soilCN').value);
+  const sum7Q = week.reduce((s, d) => s + qVal(d.rain, effCN), 0);
+  const v1 = (lastArea * lastQ) / 1000;
+  const v7 = (lastArea * sum7Q) / 1000;
+  const p7 = c > 0 ? Math.round((v7 / c) * 100) : 0;
+  const dt = c > 0 ? (lang === 'ar'
+    ? `\n🏗️ الوارد (يوم / 7 أيام): ${v1.toFixed(1)} / ${v7.toFixed(1)} من ${c} مليون م³ (${p7}%)`
+    : `\n🏗️ Inflow (1d / 7d): ${v1.toFixed(1)} / ${v7.toFixed(1)} of ${c} M m³ (${p7}%)`) : '';
+  const qt = lastArea ? (lang === 'ar'
+    ? `\n🏞️ الحوض: ${Math.round(lastArea)} كم² (${lastQp.toFixed(1)} م³/ث)`
+    : `\n🏞️ Basin: ${Math.round(lastArea)} km² (${lastQp.toFixed(1)} m³/s)`) : '';
+  const msg = lang === 'ar'
+    ? `⚠️ تنبيه هيدروليبيا\n📍 ${cLat.toFixed(4)}, ${cLon.toFixed(4)}\n🌧️ المطر: ${lastP.toFixed(1)} ملم\n🌊 الجريان: ${lastQ.toFixed(1)} ملم${qt}${dt}\n📊 ${lastLbl}`
+    : `⚠️ HydroLibya Alert\n📍 ${cLat.toFixed(4)}, ${cLon.toFixed(4)}\n🌧️ Rain: ${lastP.toFixed(1)} mm\n🌊 Runoff: ${lastQ.toFixed(1)} mm${qt}${dt}\n📊 ${lastLbl}`;
+  if (navigator.share) navigator.share({ title: 'هيدروليبيا', text: msg }).catch(() => {});
+  else { navigator.clipboard?.writeText(msg); alert(msg); }
+}
 function locateUser(){if('geolocation' in navigator)navigator.geolocation.getCurrentPosition(p=>{$('regionSelect').value='gps';if(map)map.setView(L.latLng(p.coords.latitude,p.coords.longitude),12);selectPt(p.coords.latitude,p.coords.longitude);},()=>alert((lang==='ar'?window.T.ar:window.T.en).gps));}
 applyLang();const mapTimer=setInterval(()=>{if(typeof L!=='undefined'){startMap();clearInterval(mapTimer);}},150);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
