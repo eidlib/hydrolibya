@@ -32,7 +32,23 @@ function startMap(){
   updateDamLabels();map.on('zoomend',updateDamLabels);map.on('click',e=>{$('regionSelect').value='custom';selectPt(e.latlng.lat,e.latlng.lng);});
 }
 function jumpToRegion(){const v=$('regionSelect').value;if(v==='gps'||v==='custom')return;const p=v.split(','),lat=parseFloat(p.at(0)),lon=parseFloat(p.at(1)),z=parseInt(p.at(2));$('soilCN').value=p.at(3);if(map)map.setView(L.latLng(lat,lon),z);if(z>5)selectPt(lat,lon);}
-function selectPt(lat,lon){cLat=lat;cLon=lon;lastDam=null;if(window.LIBYA_DAMS){let best=1000,pt=L.latLng(lat,lon);window.LIBYA_DAMS.forEach(d=>{const dist=pt.distanceTo(L.latLng(d.lat,d.lon));if(dist<best){best=dist;lastDam=d;}});}if(map){if(!marker)marker=L.marker(L.latLng(lat,lon)).addTo(map);else marker.setLatLng(L.latLng(lat,lon));}fetchRain(lat,lon);}
+function selectPt(lat, lon) {
+  cLat = lat;
+  cLon = lon;
+  lastDam = null;
+  if (window.LIBYA_DAMS && typeof L !== 'undefined') {
+    let best = 1000, pt = L.latLng(lat, lon);
+    window.LIBYA_DAMS.forEach(d => {
+      const dist = pt.distanceTo(L.latLng(d.lat, d.lon));
+      if (dist < best) { best = dist; lastDam = d; }
+    });
+  }
+  if (map && typeof L !== 'undefined') {
+    if (!marker) marker = L.marker(L.latLng(lat, lon)).addTo(map);
+    else marker.setLatLng(L.latLng(lat, lon));
+  }
+  fetchRain(lat, lon);
+}
 async function fetchRain(lat,lon){
   const t=lang==='ar'?window.T.ar:window.T.en;$('riskBanner').innerText=`${t.an} (${lat.toFixed(2)}, ${lon.toFixed(2)})...`;
   try{
