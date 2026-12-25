@@ -6,7 +6,17 @@ function updateDamLabels(){if(!map)return;const s=map.getZoom()>=8;damPins.forEa
 function applyLang(){
   const t=lang==='ar'?window.T.ar:window.T.en;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
   document.querySelector('.brand').innerHTML=`${t.title} <span id="subBrand" style="font-size:.7rem;color:#94a3b8">${t.sub}</span>`;
-  $('netStatus').innerText=t.on;$('langBtn').innerText=t.bl;$('installBtn').innerText=t.inst;$('lblRegion').innerText=t.lr;$('lblRain').innerText=t.lrn;$('lblRunoff').innerText=t.lq;$('lblElev').innerText=t.le;$('lblAmc').innerText=t.la;$('lblWeek').innerText=t.lw;$('lblSoil').innerText=t.ls;$('lblManual').innerText=t.lm;$('manualRain').placeholder=t.ph;$('btnLocate').innerText=t.loc;$('btnShare').innerText=t.shr;
+  $('netStatus').innerText=t.on;$('langBtn').innerText=t.bl;$('installBtn').innerText=t.inst;$('lblRegion').innerText=t.lr;$('lblRain').innerText=t.lrn;$('lblRunoff').innerText=t.lq;$('lblElev').innerText=t.le;$('lblAmc').innerText=t.la;$('lblWeek').innerText=t.lw;$('lblSoil').innerText=t.ls;$('lblManual').innerText=t.lm;$('manualRain').placeholder=t.ph;$('btnLocate').innerText=t.loc;$('btnShare').innerText=t.shr;if ($('tMap')) {
+  $('tMap').innerText = t.tMap; $('tDams').innerText = t.tDams; $('tLog').innerText = t.tLog;
+  $('lblObsLoc').innerText = t.lOl; $('obsPlace').placeholder = t.pOl;
+  $('lblObsLvl').innerText = t.lOd; $('lblObsSt').innerText = t.lOs;
+  $('lblObsNote').innerText = t.lOn; $('obsNote').placeholder = t.pOn; $('btnSaveLog').innerText = t.bSv;
+  const st = $('obsStatus'), pst = st.value || 'Dry';
+  st.innerHTML = t.sts.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('');
+  st.value = pst;
+  if (typeof renderDams === 'function') renderDams();
+  if (typeof renderLogs === 'function') renderLogs();
+}
   const rs=$('regionSelect'),pr=rs.value||'27.5,17.5,5,74';rs.innerHTML=t.regs.map(r=>`<option value="${r.at(0)}" ${r.at(2)?'hidden':''}>${r.at(1)}</option>`).join('');rs.value=pr;
   const ss=$('soilCN'),ps=ss.value||'74';ss.innerHTML=t.soils.map(s=>`<option value="${s.at(0)}">${s.at(1)}</option>`).join('');ss.value=ps;
   $('elevVal').innerText=elev!==null?`${Math.round(elev)} ${t.mu}`:`-- ${t.mu}`;updateDamLabels();
