@@ -17,25 +17,29 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
 body{background:#0f172a;color:#f8fafc;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 header{background:#1e293b;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155}
-.brand{font-size:1.05rem;font-weight:700;color:#38bdf8}
-.hdr{display:flex;align-items:center;gap:6px}
+.brand{font-size:1.05rem;font-weight:700;color:#38bdf8}.hdr{display:flex;align-items:center;gap:6px}
 .badge{font-size:.68rem;padding:3px 8px;border-radius:12px;background:#064e3b;color:#34d399}
 .lbtn{width:auto;padding:4px 10px;font-size:.75rem;background:#334155;border:1px solid #475569;border-radius:8px;color:#fff}
-#map{flex:1;width:100%;min-height:30dvh;background:#1e293b}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;background:#0f172a;border-bottom:1px solid #334155}
+.tab{background:transparent;border-radius:0;padding:8px 4px;font-size:.78rem;color:#94a3b8;border-bottom:2px solid transparent}
+.tab.act{color:#38bdf8;border-bottom-color:#38bdf8;background:#1e293b}
+.view{display:none;flex-direction:column;flex:1;overflow:hidden}.view.act{display:flex}
+#map{flex:1;width:100%;min-height:28dvh;background:#1e293b}
 .panel{background:#1e293b;padding:10px 12px 22px;border-radius:18px 18px 0 0;max-height:66dvh;overflow-y:auto}
+.scroll{flex:1;overflow-y:auto;padding:12px 12px 24px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
 .box{background:#0f172a;padding:6px 8px;border-radius:8px;border:1px solid #334155}
-.lbl{font-size:.66rem;color:#94a3b8}.val{font-size:.92rem;font-weight:700}
+.lbl{font-size:.66rem;color:#94a3b8}.val{font-size:.9rem;font-weight:700}
 label{display:block;font-size:.68rem;color:#94a3b8;margin-bottom:2px}
-select,input{width:100%;padding:6px 8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:.8rem;margin-bottom:6px}
+select,input,textarea{width:100%;padding:7px 8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:.8rem;margin-bottom:6px}
 button{width:100%;padding:9px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-weight:700;font-size:.82rem}
-#installBtn{background:#059669;margin-bottom:6px;display:none}.btn-share{background:#15803d}
+#installBtn{background:#059669;margin-bottom:6px;display:none}.btn-share{background:#15803d}.btn-red{background:#991b1b}
 .risk{padding:7px;border-radius:8px;text-align:center;font-weight:700;font-size:.78rem;margin-bottom:6px;background:#064e3b;color:#34d399}
 .week{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
 .day{min-width:66px;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:5px;text-align:center;flex-shrink:0}
-.day.act{border-color:#38bdf8;background:#172554}
-.dn{font-size:.66rem;color:#94a3b8}.dr{font-size:.8rem;font-weight:700;margin:2px 0}.dq{font-size:.66rem;font-weight:700}
+.day.act{border-color:#38bdf8;background:#172554}.dn{font-size:.66rem;color:#94a3b8}.dr{font-size:.8rem;font-weight:700;margin:2px 0}.dq{font-size:.66rem;font-weight:700}
 .dam-lbl{background:#0f172a;color:#38bdf8;border:1px solid #0284c7;border-radius:6px;padding:1px 6px;font-size:.68rem;font-weight:700}
+.card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:9px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 </style>
 </head>
 <body>
@@ -43,33 +47,44 @@ button{width:100%;padding:9px;border:none;border-radius:8px;background:#0284c7;c
   <div class="brand">هيدروليبيا <span id="subBrand" style="font-size:.7rem;color:#94a3b8">HydroLibya</span></div>
   <div class="hdr"><div id="netStatus" class="badge">متصل سحابياً</div><button class="lbtn" id="langBtn" onclick="toggleLang()">EN</button></div>
 </header>
-<div id="map"></div>
-<div class="panel">
-  <button id="installBtn">📲 تثبيت هيدروليبيا</button>
-  <div id="riskBanner" class="risk">انقر على أي نقطة أو سد في ليبيا لتحليل مخاطر السيول</div>
-  <label id="lblRegion">الأقاليم والأحواض الليبية</label>
-  <select id="regionSelect" onchange="jumpToRegion()"></select>
-  <div class="grid">
-    <div class="box"><div class="lbl" id="lblRain">الأمطار المتوقعة</div><div class="val" id="rainVal">-- ملم</div></div>
-    <div class="box"><div class="lbl" id="lblRunoff">الجريان السطحي (Q)</div><div class="val" id="runoffVal">-- ملم</div></div>
+<nav class="tabs">
+  <button class="tab act" id="tMap" onclick="showTab('map')">🗺️ الخريطة</button>
+  <button class="tab" id="tDams" onclick="showTab('dams')">🏗️ السدود (16)</button>
+  <button class="tab" id="tLog" onclick="showTab('log')">📋 السجل</button>
+</nav>
+<section id="vMap" class="view act">
+  <div id="map"></div>
+  <div class="panel">
+    <button id="installBtn">📲 تثبيت هيدروليبيا</button>
+    <div id="riskBanner" class="risk">انقر على أي نقطة أو سد في ليبيا لتحليل مخاطر السيول</div>
+    <label id="lblRegion">الأقاليم والأحواض الليبية</label><select id="regionSelect" onchange="jumpToRegion()"></select>
+    <div class="grid">
+      <div class="box"><div class="lbl" id="lblRain">الأمطار المتوقعة</div><div class="val" id="rainVal">-- ملم</div></div>
+      <div class="box"><div class="lbl" id="lblRunoff">الجريان (Q)</div><div class="val" id="runoffVal">-- ملم</div></div>
+    </div>
+    <div class="grid">
+      <div class="box"><div class="lbl" id="lblElev">الارتفاع</div><div class="val" id="elevVal">-- م</div></div>
+      <div class="box"><div class="lbl" id="lblAmc">رطوبة التربة</div><div class="val" id="amcVal">AMC II</div></div>
+    </div>
+    <label id="lblWeek">توقعات 7 أيام</label><div class="week" id="weekRow"></div>
+    <div class="grid">
+      <div><label id="lblSoil">التربة (SCS-CN)</label><select id="soilCN" onchange="calc()"></select></div>
+      <div><label id="lblManual">محاكاة (ملم)</label><input type="number" id="manualRain" placeholder="أدخل المطر" oninput="calc(true)"></div>
+    </div>
+    <div class="grid"><button id="btnLocate" onclick="locateUser()">📍 موقعي</button><button id="btnShare" class="btn-share" onclick="shareAlert()">📤 مشاركة</button></div>
   </div>
+</section>
+<section id="vDams" class="view"><div class="scroll" id="damsList"></div></section>
+<section id="vLog" class="view"><div class="scroll">
+  <label id="lblObsLoc">الموقع / السد / الوادي</label><input id="obsPlace" placeholder="مثال: وادي المجينين">
   <div class="grid">
-    <div class="box"><div class="lbl" id="lblElev">الارتفاع عن سطح البحر</div><div class="val" id="elevVal">-- م</div></div>
-    <div class="box"><div class="lbl" id="lblAmc">رطوبة التربة (5 أيام)</div><div class="val" id="amcVal">AMC II</div></div>
+    <div><label id="lblObsLvl">عمق المياه (م)</label><input type="number" step="0.1" id="obsDepth" placeholder="0.0"></div>
+    <div><label id="lblObsSt">حالة الجريان</label><select id="obsStatus"><option value="Dry/جاف">جاف / Dry</option><option value="Flowing/جريان">جريان / Flowing</option><option value="Flood/سيول">سيول / Flood</option></select></div>
   </div>
-  <label id="lblWeek">توقعات 7 أيام (انقر على أي يوم)</label>
-  <div class="week" id="weekRow"></div>
-  <div class="grid">
-    <div><label id="lblSoil">التربة (SCS-CN)</label><select id="soilCN" onchange="calc()"></select></div>
-    <div><label id="lblManual">محاكاة (ملم)</label><input type="number" id="manualRain" placeholder="أدخل المطر" oninput="calc(true)"></div>
-  </div>
-  <div class="grid">
-    <button id="btnLocate" onclick="locateUser()">📍 موقعي</button>
-    <button id="btnShare" class="btn-share" onclick="shareAlert()">📤 مشاركة</button>
-  </div>
-</div>
-<script src="lang.js"></script>
-<script src="dams.js"></script>
-<script src="app.js"></script>
+  <label id="lblObsNote">ملاحظات ميدانية</label><input id="obsNote" placeholder="حالة الطريق، السد، أو الأضرار...">
+  <div class="grid"><button id="btnSaveLog" onclick="saveObs()">💾 حفظ الرصد</button><button id="btnCsv" class="btn-share" onclick="exportCsv()">📥 تصدير CSV</button></div>
+  <div id="obsList" style="margin-top:8px"></div>
+</div></section>
+<script src="lang.js"></script><script src="dams.js"></script><script src="tabs.js"></script><script src="app.js"></script>
 </body>
 </html>
