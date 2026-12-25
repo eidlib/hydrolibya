@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hydrolibya-v16';
+const CACHE_NAME = 'hydrolibya-v17';
 const ASSETS = ['./', './index.html', './lang.js', './dams.js', './app.js', './basins.geojson', './manifest.json'];
 
 self.addEventListener('install', (e) => {
