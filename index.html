@@ -2,89 +2,97 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f172a">
 <title>هيدروليبيا | HydroLibya</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f172a">
-<script>
-(function(){
-  const c='https://'+['cdn','jsdelivr','net'].join('.')+'/npm/leaflet@1.9.4/dist';
-  const l=document.createElement('link');l.rel='stylesheet';l.href=c+'/leaflet.css';document.head.appendChild(l);
-  const s=document.createElement('script');s.src=c+'/leaflet.js';s.onload=()=>{if(window.startMap)window.startMap();};document.head.appendChild(s);
-})();
-</script>
+<link rel="stylesheet" href="https://unpkg.com">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
 body{background:#0f172a;color:#f8fafc;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
-header{background:#1e293b;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155}
-.brand{font-size:1.05rem;font-weight:700;color:#38bdf8}.hdr{display:flex;align-items:center;gap:6px}
-.badge{font-size:.68rem;padding:3px 8px;border-radius:12px;background:#064e3b;color:#34d399}
-.lbtn{width:auto;padding:4px 10px;font-size:.75rem;background:#334155;border:1px solid #475569;border-radius:8px;color:#fff}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;background:#0f172a;border-bottom:1px solid #334155}
-.tab{background:transparent;border-radius:0;padding:8px 4px;font-size:.78rem;color:#94a3b8;border-bottom:2px solid transparent}
-.tab.act{color:#38bdf8;border-bottom-color:#38bdf8;background:#1e293b}
-.view{display:none;flex-direction:column;flex:1;overflow:hidden}.view.act{display:flex}
-#map{flex:1;width:100%;min-height:28dvh;background:#1e293b}
-.panel{background:#1e293b;padding:10px 12px 22px;border-radius:18px 18px 0 0;max-height:66dvh;overflow-y:auto}
-.scroll{flex:1;overflow-y:auto;padding:12px 12px 24px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
-.box{background:#0f172a;padding:6px 8px;border-radius:8px;border:1px solid #334155}
-.lbl{font-size:.66rem;color:#94a3b8}.val{font-size:.9rem;font-weight:700}
-label{display:block;font-size:.68rem;color:#94a3b8;margin-bottom:2px}
-select,input,textarea{width:100%;padding:7px 8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:.8rem;margin-bottom:6px}
-button{width:100%;padding:9px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-weight:700;font-size:.82rem}
-#installBtn{background:#059669;margin-bottom:6px;display:none}.btn-share{background:#15803d}.btn-red{background:#991b1b}
-.risk{padding:7px;border-radius:8px;text-align:center;font-weight:700;font-size:.78rem;margin-bottom:6px;background:#064e3b;color:#34d399}
-.week{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
-.day{min-width:66px;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:5px;text-align:center;flex-shrink:0}
-.day.act{border-color:#38bdf8;background:#172554}.dn{font-size:.66rem;color:#94a3b8}.dr{font-size:.8rem;font-weight:700;margin:2px 0}.dq{font-size:.66rem;font-weight:700}
-.dam-lbl{background:#0f172a;color:#38bdf8;border:1px solid #0284c7;border-radius:6px;padding:1px 6px;font-size:.68rem;font-weight:700}
-.card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:9px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+header{background:#1e293b;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;flex-shrink:0}
+.brand{font-weight:700;font-size:1.05rem;color:#38bdf8;display:flex;align-items:center;gap:6px}
+.hdr-r{display:flex;align-items:center;gap:6px}
+.badge{font-size:.7rem;padding:3px 8px;border-radius:12px;background:#065f46;color:#6ee7b7}
+.lbtn{background:#334155;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:3px 9px;font-size:.72rem;font-weight:700;cursor:pointer}
+.tabs{display:flex;background:#1e293b;border-bottom:1px solid #334155;flex-shrink:0}
+.tab{flex:1;padding:8px 4px;background:none;border:none;border-bottom:2px solid transparent;color:#94a3b8;font-size:.78rem;font-weight:700;cursor:pointer}
+.tab.act{color:#38bdf8;border-bottom-color:#38bdf8;background:#0f172a55}
+.view{display:none;flex:1;flex-direction:column;overflow:hidden}
+.view.act{display:flex}
+#map{flex:1;width:100%;z-index:1;min-height:150px}
+.dam-lbl{background:rgba(15,23,42,.92);color:#e0f2fe;border:1px solid #0284c7;border-radius:5px;padding:2px 6px;font-size:11px;font-weight:700;box-shadow:0 2px 5px rgba(0,0,0,.5);white-space:nowrap}
+.panel{background:#1e293b;padding:10px 12px;border-top:1px solid #334155;display:flex;flex-direction:column;gap:8px;z-index:2;max-height:54dvh;overflow-y:auto}
+.scroll{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.banner{padding:8px 10px;border-radius:8px;font-weight:600;font-size:.82rem;text-align:center;background:#334155;color:#e2e8f0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.box{background:#0f172a;padding:7px 9px;border-radius:8px;border:1px solid #334155}
+.lbl{font-size:.66rem;color:#94a3b8;margin-bottom:2px}
+.val{font-size:.95rem;font-weight:700}
+.week{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}
+.day{flex:1;min-width:52px;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:5px 3px;text-align:center;cursor:pointer}
+.day.act{border-color:#38bdf8;background:#0c4a6e}
+.dn{font-size:.64rem;color:#94a3b8}.dr{font-size:.8rem;font-weight:700;margin:2px 0}.dq{font-size:.65rem;color:#34d399}
+.row{display:flex;gap:7px;align-items:center}
+select,input{width:100%;padding:7px 9px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:.8rem}
+.btn{width:100%;padding:9px;border:none;border-radius:8px;font-weight:700;font-size:.84rem;cursor:pointer;background:#0284c7;color:#fff}
+.card{background:#1e293b;border:1px solid #334155;border-radius:9px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .btn{width:auto;flex-shrink:0;padding:6px 12px;font-size:.78rem}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">هيدروليبيا <span id="subBrand" style="font-size:.7rem;color:#94a3b8">HydroLibya</span></div>
-  <div class="hdr"><div id="netStatus" class="badge">متصل سحابياً</div><button class="lbtn" id="langBtn" onclick="toggleLang()">EN</button></div>
+  <div class="hdr-r">
+    <span class="badge" id="netStatus">متصل</span>
+    <button class="lbtn" id="langBtn" onclick="toggleLang()">EN</button>
+  </div>
 </header>
 <nav class="tabs">
-  <button class="tab act" id="tMap" onclick="showTab('map')">🗺️ الخريطة</button>
-  <button class="tab" id="tDams" onclick="showTab('dams')">🏗️ السدود (16)</button>
-  <button class="tab" id="tLog" onclick="showTab('log')">📋 السجل</button>
+  <button id="tMap" class="tab act" onclick="showTab('map')">🗺️ الخريطة</button>
+  <button id="tDams" class="tab" onclick="showTab('dams')">🏗️ السدود (16)</button>
+  <button id="tLog" class="tab" onclick="showTab('log')">📋 السجل</button>
 </nav>
 <section id="vMap" class="view act">
   <div id="map"></div>
   <div class="panel">
-    <button id="installBtn">📲 تثبيت هيدروليبيا</button>
-    <div id="riskBanner" class="risk">انقر على أي نقطة أو سد في ليبيا لتحليل مخاطر السيول</div>
-    <label id="lblRegion">الأقاليم والأحواض الليبية</label><select id="regionSelect" onchange="jumpToRegion()"></select>
+    <button id="installBtn" class="btn" style="display:none;background:#7c3aed;padding:6px;font-size:.78rem">📲 تثبيت هيدروليبيا</button>
+    <div><div class="lbl" id="lblRegion">الأقاليم والأحواض الليبية</div><select id="regionSelect" onchange="jumpToRegion()"></select></div>
+    <div id="riskBanner" class="banner">👆 انقر على أي نقطة أو سد في ليبيا</div>
     <div class="grid">
       <div class="box"><div class="lbl" id="lblRain">الأمطار المتوقعة</div><div class="val" id="rainVal">-- ملم</div></div>
       <div class="box"><div class="lbl" id="lblRunoff">الجريان (Q)</div><div class="val" id="runoffVal">-- ملم</div></div>
-    </div>
-    <div class="grid">
       <div class="box"><div class="lbl" id="lblElev">الارتفاع</div><div class="val" id="elevVal">-- م</div></div>
-      <div class="box"><div class="lbl" id="lblAmc">رطوبة التربة</div><div class="val" id="amcVal">AMC II</div></div>
+      <div class="box"><div class="lbl" id="lblAmc">رطوبة التربة (5 أيام)</div><div class="val" id="amcVal">AMC II</div></div>
     </div>
-    <label id="lblWeek">توقعات 7 أيام</label><div class="week" id="weekRow"></div>
+    <div><div class="lbl" id="lblWeek">توقعات 7 أيام</div><div class="week" id="weekRow"></div></div>
     <div class="grid">
-      <div><label id="lblSoil">التربة (SCS-CN)</label><select id="soilCN" onchange="calc()"></select></div>
-      <div><label id="lblManual">محاكاة (ملم)</label><input type="number" id="manualRain" placeholder="أدخل المطر" oninput="calc(true)"></div>
+      <div><div class="lbl" id="lblSoil">التربة (SCS-CN)</div><select id="soilCN" onchange="calc(false)"></select></div>
+      <div><div class="lbl" id="lblManual">إدخال مطر (ملم)</div><input type="number" id="manualRain" placeholder="محاكاة (ملم)" min="0" step="1" oninput="calc(true)"></div>
     </div>
-    <div class="grid"><button id="btnLocate" onclick="locateUser()">📍 موقعي</button><button id="btnShare" class="btn-share" onclick="shareAlert()">📤 مشاركة</button></div>
+    <div class="row">
+      <button class="btn" id="btnLocate" onclick="locateUser()">📍 موقعي</button>
+      <button class="btn" id="btnShare" style="background:#059669" onclick="shareAlert()">📤 مشاركة</button>
+    </div>
   </div>
 </section>
 <section id="vDams" class="view"><div class="scroll" id="damsList"></div></section>
-<section id="vLog" class="view"><div class="scroll">
-  <label id="lblObsLoc">الموقع / السد / الوادي</label><input id="obsPlace" placeholder="مثال: وادي المجينين">
-  <div class="grid">
-    <div><label id="lblObsLvl">عمق المياه (م)</label><input type="number" step="0.1" id="obsDepth" placeholder="0.0"></div>
-    <div><label id="lblObsSt">حالة الجريان</label><select id="obsStatus"><option value="Dry/جاف">جاف / Dry</option><option value="Flowing/جريان">جريان / Flowing</option><option value="Flood/سيول">سيول / Flood</option></select></div>
+<section id="vLog" class="view">
+  <div class="scroll">
+    <div><div class="lbl" id="lblObsLoc">الموقع / السد / الوادي</div><input id="obsPlace" placeholder="مثال: وادي المجينين"></div>
+    <div class="grid">
+      <div><div class="lbl" id="lblObsLvl">عمق المياه (م)</div><input type="number" id="obsDepth" placeholder="0.0" min="0" step="0.1"></div>
+      <div><div class="lbl" id="lblObsSt">حالة الجريان</div><select id="obsStatus"><option value="Dry">جاف / Dry</option><option value="Flowing">جريان متوسط / Flowing</option><option value="Flooding">فيضان / Flooding</option><option value="Full">ممتلئ / Full</option></select></div>
+    </div>
+    <div><div class="lbl" id="lblObsNote">ملاحظات ميدانية</div><input id="obsNote" placeholder="حالة الطريق أو السد..."></div>
+    <div class="row">
+      <button class="btn" id="btnSaveLog" onclick="saveObs()">💾 حفظ</button>
+      <button class="btn" id="btnExportCsv" style="background:#047857" onclick="exportCsv()">📥 تصدير CSV</button>
+    </div>
+    <div id="obsList" style="display:flex;flex-direction:column;gap:7px"></div>
   </div>
-  <label id="lblObsNote">ملاحظات ميدانية</label><input id="obsNote" placeholder="حالة الطريق، السد، أو الأضرار...">
-  <div class="grid"><button id="btnSaveLog" onclick="saveObs()">💾 حفظ الرصد</button><button id="btnCsv" class="btn-share" onclick="exportCsv()">📥 تصدير CSV</button></div>
-  <div id="obsList" style="margin-top:8px"></div>
-</div></section>
+</section>
+<script src="https://unpkg.com"></script>
 <script src="lang.js"></script><script src="dams.js"></script><script src="tabs.js"></script><script src="app.js"></script>
 </body>
 </html>
