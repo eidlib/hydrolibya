@@ -1,114 +1,515 @@
-let obsLogs = JSON.parse(localStorage.getItem('hydroObs') || '[]');
+
+/* HydroLibya - tabs, dams and field observations
+   Compatible with the revised app.js.
+*/
+
+let obsLogs = [];
+
+const tabEscapeHTML = value =>
+  String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+
+function tabReadStore(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+
+    if (raw === null) return fallback;
+
+    return JSON.parse(raw);
+  } catch (error) {
+    return fallback;
+  }
+}
+
+function tabWriteStore(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    console.error('HydroLibya storage error:', error);
+    return false;
+  }
+}
+
+function validObservation(entry) {
+  if (!entry || typeof entry !== 'object') return false;
+
+  const depth = Number(entry.depth);
+
+  return (
+    Number.isFinite(depth) &&
+    depth >= 0 &&
+    typeof entry.place === 'string' &&
+    typeof entry.note === 'string' &&
+    typeof entry.status === 'string'
+  );
+}
+
+/* -------------------------------------------------------
+   Load saved field observations
+------------------------------------------------------- */
+
+function loadObservations() {
+  const saved = tabReadStore('hydroObs', []);
+
+  if (!Array.isArray(saved)) {
+    obsLogs = [];
+    return;
+  }
+
+  obsLogs = saved
+    .filter(validObservation)
+    .map(entry => ({
+      time: String(entry.time || ''),
+      lat: String(entry.lat || ''),
+      lon: String(entry.lon || ''),
+      place: entry.place,
+      depth: Number(entry.depth),
+      status: entry.status,
+      note: entry.note
+    }));
+}
+
+function saveObservationsToStorage() {
+  return tabWriteStore('hydroObs', obsLogs);
+}
+
+/* -------------------------------------------------------
+   Tabs
+------------------------------------------------------- */
 
 function showTab(name) {
-  ['Map', 'Dams', 'Log'].forEach(k => {
-    const isAct = k.toLowerCase() === name;
-    const v = $('v' + k), t = $('t' + k);
-    if (v) v.classList.toggle('act', isAct);
-    if (t) t.classList.toggle('act', isAct);
+  const validTabs = ['map', 'dams', 'log'];
+
+  if (!validTabs.includes(name)) return;
+
+  ['Map', 'Dams', 'Log'].forEach(key => {
+    const isActive = key.toLowerCase() === name;
+
+    const view = $('v' + key);
+    const tab = $('t' + key);
+
+    if (view) view.classList.toggle('act', isActive);
+    if (tab) tab.classList.toggle('act', isActive);
   });
-  if (name === 'map' && map) setTimeout(() => map.invalidateSize(), 150);
+
+  if (name === 'map' && map) {
+    setTimeout(() => map.invalidateSize(), 150);
+  }
+
   if (name === 'dams') renderDams();
   if (name === 'log') renderLogs();
 }
 
+/* -------------------------------------------------------
+   Dam list
+------------------------------------------------------- */
+
 function renderDams() {
   const box = $('damsList');
-  if (!box || !window.LIBYA_DAMS) return;
-  const isAr = lang === 'ar';
-  const dc = JSON.parse(localStorage.getItem('damVolCache') || '{}');
-  box.innerHTML = window.LIBYA_DAMS.map((d, idx) => {
-    const c = dc[d.en];
-    const inf = c
-      ? `<div style="font-size:.7rem;color:#34d399;margin-top:2px">${isAr ? 'الوارد (يوم/7أيام):' : 'Inflow (1d/7d):'} <b>${c.v1} / ${c.v7}</b> ${isAr ? 'مليون م³' : 'M m³'} (${c.p7}%)</div>`
-      : '';
-    return `
-    <div class="card">
-      <div>
-        <div style="font-weight:700;color:#f8fafc;font-size:.85rem">${isAr ? d.ar : d.en}</div>
-        <div style="font-size:.72rem;color:#94a3b8;margin-top:2px">
-          ${isAr ? 'السعة:' : 'Cap:'} <b style="color:#38bdf8">${d.cap || '--'}</b> ${isAr ? 'مليون م³' : 'M m³'} | CN: ${d.cn}
-        </div>${inf}
+
+  if (!box) return;
+
+  const dams = window.LIBYA_DAMS;
+
+  if (!Array.isArray(dams) || !dams.length) {
+    box.innerHTML = `
+      <div style="text-align:center;color:#94a3b8;padding:16px">
+        ${lang === 'ar' ? 'بيانات السدود غير متاحة' : 'Dam data unavailable'}
       </div>
-      <button class="btn" onclick="jumpToDam(${idx})">
-        ${isAr ? '📍 عرض' : '📍 Map'}
-      </button>
-    </div>`;
+    `;
+    return;
+  }
+
+  const isArabic = lang === 'ar';
+
+  box.innerHTML = dams.map((dam, index) => {
+    const name = isArabic ? dam.ar : dam.en;
+    const capacity = Number(dam.cap);
+    const hasCapacity = Number.isFinite(capacity) && capacity > 0;
+    const curveNumber = Number(dam.cn);
+
+    const capacityText = hasCapacity
+      ? escapeHTML(capacity)
+      : '--';
+
+    const cnText = Number.isFinite(curveNumber)
+      ? escapeHTML(curveNumber)
+      : '--';
+
+    return `
+      <div class="card">
+        <div>
+          <div style="font-weight:700;color:#f8fafc;font-size:.85rem">
+            ${tabEscapeHTML(name)}
+          </div>
+
+          <div style="font-size:.72rem;color:#94a3b8;margin-top:3px">
+            ${isArabic ? 'السعة المسجلة:' : 'Reported capacity:'}
+            <b style="color:#38bdf8">${capacityText}</b>
+          </div>
+
+          <div style="font-size:.68rem;color:#fbbf24;margin-top:2px">
+            ${isArabic
+              ? 'وحدة السعة تحتاج إلى التحقق'
+              : 'Capacity unit requires verification'}
+          </div>
+
+          <div style="font-size:.68rem;color:#94a3b8;margin-top:2px">
+            ${isArabic ? 'رقم المنحنى المفترض:' : 'Assumed curve number:'}
+            ${cnText}
+          </div>
+        </div>
+
+        <button class="btn" onclick="jumpToDam(${index})">
+          ${isArabic ? '📍 عرض' : '📍 Map'}
+        </button>
+      </div>
+    `;
   }).join('');
 }
 
-function jumpToDam(idx) {
-  const d = window.LIBYA_DAMS?.[idx];
-  if (!d) return;
+/* -------------------------------------------------------
+   Select a dam on the map
+------------------------------------------------------- */
+
+function jumpToDam(index) {
+  if (!Number.isInteger(index)) return;
+
+  const dam = window.LIBYA_DAMS?.[index];
+
+  if (!dam) return;
+
+  if (
+    !Number.isFinite(Number(dam.lat)) ||
+    !Number.isFinite(Number(dam.lon))
+  ) return;
+
   showTab('map');
+
   $('regionSelect').value = 'custom';
-  $('soilCN').value = String(d.cn);
-  if (map) map.setView(L.latLng(d.lat, d.lon), 11);
-  selectPt(d.lat, d.lon);
+  $('soilCN').value = String(dam.cn);
+
+  if (map) {
+    map.setView(
+      L.latLng(dam.lat, dam.lon),
+      11
+    );
+  }
+
+  selectPt(
+    Number(dam.lat),
+    Number(dam.lon)
+  );
 }
 
-function saveObs() {
-  const isAr = lang === 'ar';
-  const place = $('obsPlace').value.trim() || `${cLat.toFixed(4)}, ${cLon.toFixed(4)}`;
-  const depth = parseFloat($('obsDepth').value) || 0;
-  const status = $('obsStatus').value;
-  const note = $('obsNote').value.trim();
-  const entry = {
-    time: new Date().toISOString().slice(0, 16).replace('T', ' '),
-    lat: cLat.toFixed(5),
-    lon: cLon.toFixed(5),
-    place,
+/* -------------------------------------------------------
+   Field observation validation
+------------------------------------------------------- */
+
+function validateObservation() {
+  const isArabic = lang === 'ar';
+
+  const placeInput = $('obsPlace');
+  const depthInput = $('obsDepth');
+  const statusInput = $('obsStatus');
+  const noteInput = $('obsNote');
+
+  const place = placeInput.value.trim();
+  const depthText = depthInput.value.trim();
+  const depth = Number(depthText);
+  const status = statusInput.value;
+  const note = noteInput.value.trim();
+
+  if (!depthText || !Number.isFinite(depth) || depth < 0) {
+    alert(
+      isArabic
+        ? 'يرجى إدخال عمق صحيح لا يقل عن صفر.'
+        : 'Please enter a valid depth of zero or greater.'
+    );
+
+    depthInput.focus();
+    return null;
+  }
+
+  if (
+    !status ||
+    !Array.from(statusInput.options).some(
+      option => option.value === status
+    )
+  ) {
+    alert(
+      isArabic
+        ? 'يرجى اختيار حالة صحيحة.'
+        : 'Please select a valid observation status.'
+    );
+
+    statusInput.focus();
+    return null;
+  }
+
+  if (
+    !Number.isFinite(Number(cLat)) ||
+    !Number.isFinite(Number(cLon))
+  ) {
+    alert(
+      isArabic
+        ? 'إحداثيات الموقع غير متاحة.'
+        : 'Location coordinates are unavailable.'
+    );
+
+    return null;
+  }
+
+  return {
+    time: new Date().toISOString(),
+    lat: Number(cLat).toFixed(5),
+    lon: Number(cLon).toFixed(5),
+    place: place || `${Number(cLat).toFixed(4)}, ${Number(cLon).toFixed(4)}`,
     depth,
     status,
     note
   };
+}
+
+/* -------------------------------------------------------
+   Save field observation
+------------------------------------------------------- */
+
+function saveObs() {
+  const isArabic = lang === 'ar';
+
+  const entry = validateObservation();
+
+  if (!entry) return;
+
   obsLogs.unshift(entry);
-  localStorage.setItem('hydroObs', JSON.stringify(obsLogs));
+
+  if (!saveObservationsToStorage()) {
+    obsLogs.shift();
+
+    alert(
+      isArabic
+        ? 'تعذر حفظ البيانات. تحقق من مساحة التخزين.'
+        : 'Unable to save the observation. Check available storage.'
+    );
+
+    return;
+  }
+
   $('obsPlace').value = '';
   $('obsDepth').value = '';
   $('obsNote').value = '';
+
   renderLogs();
-  alert(isAr ? '✅ تم حفظ الرصد الميداني بنجاح' : '✅ Field observation saved');
+
+  alert(
+    isArabic
+      ? 'تم حفظ الرصد الميداني بنجاح'
+      : 'Field observation saved successfully'
+  );
 }
 
-function delObs(idx) {
-  obsLogs.splice(idx, 1);
-  localStorage.setItem('hydroObs', JSON.stringify(obsLogs));
+/* -------------------------------------------------------
+   Delete field observation
+------------------------------------------------------- */
+
+function delObs(index) {
+  if (
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index >= obsLogs.length
+  ) return;
+
+  const isArabic = lang === 'ar';
+
+  const confirmed = confirm(
+    isArabic
+      ? 'هل تريد حذف هذا الرصد الميداني؟'
+      : 'Do you want to delete this field observation?'
+  );
+
+  if (!confirmed) return;
+
+  const deleted = obsLogs.splice(index, 1)[0];
+
+  if (!saveObservationsToStorage()) {
+    obsLogs.splice(index, 0, deleted);
+
+    alert(
+      isArabic
+        ? 'تعذر حفظ التغييرات.'
+        : 'Unable to save the changes.'
+    );
+
+    return;
+  }
+
   renderLogs();
 }
+
+/* -------------------------------------------------------
+   Display field observations
+------------------------------------------------------- */
 
 function renderLogs() {
   const box = $('obsList');
+
   if (!box) return;
-  const isAr = lang === 'ar';
+
+  const isArabic = lang === 'ar';
+
   if (!obsLogs.length) {
-    box.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:.78rem;padding:16px">${isAr ? 'لا توجد سجلات ميدانية بعد' : 'No field logs recorded yet'}</div>`;
+    box.innerHTML = `
+      <div style="text-align:center;color:#94a3b8;
+                  font-size:.78rem;padding:16px">
+        ${isArabic
+          ? 'لا توجد سجلات ميدانية بعد'
+          : 'No field observations recorded yet'}
+      </div>
+    `;
+
     return;
   }
-  box.innerHTML = obsLogs.map((o, i) => `
-    <div class="card" style="align-items:flex-start">
-      <div style="font-size:.75rem;line-height:1.4">
-        <div style="font-weight:700;color:#38bdf8">${o.place} <span style="color:#94a3b8;font-weight:400">(${o.time})</span></div>
-        <div>${isAr ? 'الحالة:' : 'Status:'} <b>${o.status}</b> | ${isAr ? 'العمق:' : 'Depth:'} <b>${o.depth} ${isAr ? 'م' : 'm'}</b></div>
-        <div style="color:#94a3b8;font-size:.68rem">📍 ${o.lat}, ${o.lon}${o.note ? ' — ' + o.note : ''}</div>
+
+  box.innerHTML = obsLogs.map((observation, index) => {
+    const time = observation.time
+      ? new Date(observation.time).toLocaleString(
+          isArabic ? 'ar-LY' : 'en-GB'
+        )
+      : '--';
+
+    return `
+      <div class="card" style="align-items:flex-start">
+        <div style="font-size:.75rem;line-height:1.5;min-width:0;overflow-wrap:anywhere">
+
+          <div style="font-weight:700;color:#38bdf8">
+            ${tabEscapeHTML(observation.place)}
+
+            <span style="color:#94a3b8;font-weight:400">
+              (${tabEscapeHTML(time)})
+            </span>
+          </div>
+
+          <div>
+            ${isArabic ? 'الحالة:' : 'Status:'}
+            <b>${tabEscapeHTML(observation.status)}</b>
+
+            |
+
+            ${isArabic ? 'العمق:' : 'Depth:'}
+            <b>${Number(observation.depth).toFixed(2)}
+            ${isArabic ? 'م' : 'm'}</b>
+          </div>
+
+          <div style="color:#94a3b8;font-size:.68rem">
+            📍 ${tabEscapeHTML(observation.lat)},
+            ${tabEscapeHTML(observation.lon)}
+            ${observation.note
+              ? ' — ' + tabEscapeHTML(observation.note)
+              : ''}
+          </div>
+        </div>
+
+        <button
+          class="btn"
+          style="background:#7f1d1d;border-color:#ef4444;padding:3px 7px"
+          onclick="delObs(${index})"
+          aria-label="${isArabic ? 'حذف الرصد' : 'Delete observation'}">
+          ✕
+        </button>
       </div>
-      <button class="btn" style="background:#7f1d1d;border-color:#ef4444;padding:3px 7px" onclick="delObs(${i})">✕</button>
-    </div>
-  `).join('');
+    `;
+  }).join('');
+}
+
+/* -------------------------------------------------------
+   CSV export
+------------------------------------------------------- */
+
+function csvSafeText(value) {
+  let text = String(value ?? '');
+
+  // Reduce the risk of spreadsheet formula execution.
+  if (/^[\s]*[=+\-@]/.test(text)) {
+    text = "'" + text;
+  }
+
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+function csvNumber(value) {
+  const number = Number(value);
+
+  return Number.isFinite(number) ? String(number) : '';
 }
 
 function exportCsv() {
-  const isAr = lang === 'ar';
-  if (!obsLogs.length) return alert(isAr ? 'لا توجد بيانات للتصدير' : 'No logs to export');
-  const hdr = ['Timestamp', 'Latitude', 'Longitude', 'Location', 'Depth_m', 'Status', 'Notes'];
-  const rows = obsLogs.map(o => [o.time, o.lat, o.lon, `"${o.place.replace(/"/g, '""')}"`, o.depth, `"${o.status}"`, `"${o.note.replace(/"/g, '""')}"`].join(','));
-  const csv = '\uFEFF' + [hdr.join(','), ...rows].join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `hydrolibya_log_${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
+  const isArabic = lang === 'ar';
+
+  if (!obsLogs.length) {
+    alert(
+      isArabic
+        ? 'لا توجد بيانات للتصدير'
+        : 'No observations to export'
+    );
+
+    return;
+  }
+
+  const headers = [
+    'Timestamp',
+    'Latitude',
+    'Longitude',
+    'Location',
+    'Depth_m',
+    'Status',
+    'Notes'
+  ];
+
+  const rows = obsLogs.map(observation => [
+    csvSafeText(observation.time),
+    csvNumber(observation.lat),
+    csvNumber(observation.lon),
+    csvSafeText(observation.place),
+    csvNumber(observation.depth),
+    csvSafeText(observation.status),
+    csvSafeText(observation.note)
+  ].join(','));
+
+  const csv =
+    '\uFEFF' +
+    [headers.join(','), ...rows].join('\r\n');
+
+  const blob = new Blob(
+    [csv],
+    { type: 'text/csv;charset=utf-8;' }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download =
+    `hydrolibya_log_${new Date().toISOString().slice(0, 10)}.csv`;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/* -------------------------------------------------------
+   Initialisation
+------------------------------------------------------- */
+
+loadObservations();
 
 renderDams();
 renderLogs();
