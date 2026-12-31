@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'hydrolibya-v28';
+const CACHE_NAME = 'hydrolibya-v29';
 
 const CORE_ASSETS = [
   './',
@@ -8,7 +8,9 @@ const CORE_ASSETS = [
   './dams.js',
   './tabs.js',
   './app.js',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 const OPTIONAL_ASSETS = [
